@@ -1,0 +1,9 @@
+{
+  "name": "HallJoy",
+  "app": "C:\\Downloads\\HallJoy-Linux-x86_64.AppImage",
+  "report": ["--diagnose"],
+  "usb": ["3151:5030"],
+  "access": ["/dev/uinput"],
+  "modules": ["usbhid", "hid-generic", "evdev", "uinput"],
+  "logs": ["~/.config/halljoy/HallJoy.log", "~/.config/halljoy/HallJoyCrash.txt", "~/HallJoy.log"]
+}

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# End-to-end check on Linux without WSL or USB hardware. Needs PowerShell 7,
+# python3 and dpkg-deb. Stand-ins for wsl.exe and usbipd run the real scripts.
+set -u
+root=$(cd "$(dirname "$0")/.." && pwd)
+pwsh=${PWSH:-pwsh}
+work=$(mktemp -d)
+trap 'pkill -f "^sleep 86400"; kill "${listener:-}" 2>/dev/null; rm -rf "$work"' EXIT
+cp -r "$root/src" "$work/src"
+mkdir -p "$work/apps/local" "$work/bin" "$work/home" "$work/files" "$work/sys/7-2/7-2:1.0"
+# Linux has no hidden windows and no administrator prompt.
+sed -i 's/ -WindowStyle Hidden//; s/ -Verb RunAs//' "$work/src/testbench.ps1"
+cat >"$work/bin/wsl.exe" <<'FAKE'
+#!/usr/bin/env bash
+echo "wsl $*" >>"$CALLS"
+while (($#)); do
+    case $1 in
+        --shutdown) pkill -f '^sleep 86400'; exit 0 ;;
+        -d | -u) shift 2 ;;
+        --cd) cd "$2" || exit 1; shift 2 ;;
+        --exec | --) shift; exec "$@" ;;
+        *) echo "unexpected: $1" >&2; exit 9 ;;
+    esac
+done
+FAKE
+cat >"$work/bin/usbipd" <<'FAKE'
+#!/usr/bin/env bash
+echo "usbipd $*" >>"$CALLS"
+[[ $1 == state ]] && cat <<'JSON'
+{"Devices":[
+{"BusId":"4-8","Description":"Audio","InstanceId":"USB\\VID_0414&PID_A00B\\1","PersistedGuid":null,"ClientIPAddress":null},
+{"BusId":"7-2","Description":"Keyboard","InstanceId":"USB\\VID_3151&PID_5030\\1","PersistedGuid":"x","ClientIPAddress":null},
+{"BusId":null,"Description":"Unplugged","InstanceId":"USB\\VID_1111&PID_2222\\1","PersistedGuid":"y","ClientIPAddress":null}]}
+JSON
+exit "${USBIPD_EXIT:-0}"
+FAKE
+printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(command -v "$pwsh")" >"$work/bin/powershell.exe"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$1"\n' >"$work/bin/wslpath"
+printf '#!/usr/bin/env bash\necho mirrored\n' >"$work/bin/wslinfo"
+chmod +x "$work/bin/"*
+echo 3151 >"$work/sys/7-2/idVendor"; echo 5030 >"$work/sys/7-2/idProduct"
+printf 'DEVNAME=bus/usb/001/002\n' >"$work/sys/7-2/uevent"
+mkdir -p "$work/sys/7-2/7-2:1.0/hidraw0" "$work/sys/7-2/7-2:1.0/sda"
+printf 'DEVNAME=hidraw0\n' >"$work/sys/7-2/7-2:1.0/hidraw0/uevent"
+printf 'DEVNAME=sda\n' >"$work/sys/7-2/7-2:1.0/sda/uevent"
+
+export PATH="$work/bin:$PATH" HOME="$work/home" USERPROFILE="$work/home" CALLS="$work/calls" SYS_USB="$work/sys"
+export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+unset XDG_CACHE_HOME DISPLAY WAYLAND_DISPLAY
+failed=0
+bench() { rm -rf "$work/runs"; : >"$CALLS"; "$pwsh" -NoProfile -File "$work/src/testbench.ps1" "$@" >"$work/text" 2>&1; code=$?; text=$(<"$work/text"); }
+check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; echo "$text" | sed 's/^/      /'; failed=1; fi; }
+has() { grep -qF -- "$1" <<<"$text"; }
+result() { cat "$work"/runs/*/result.txt 2>/dev/null; }
+
+app="$work/files/it's an app.sh"
+printf '#!/bin/sh\necho "hello $1"\nmkdir -p ~/.config/demo; echo line > "$HOME/.config/demo/a b.log"\n' >"$app"
+bench "$app" -NoUsb -Yes
+check 'a file with a space and a quote runs' '((code == 0)) && has "hello" && [[ $(result) == *result=PASS* ]]'
+
+bench -Command 'exit 3' -NoUsb -Yes
+check 'a failing application gives FAIL and an exit code' '((code == 1)) && [[ $(result) == *result=FAIL*exit=3* ]]'
+
+bench -Command 'sleep 60 & sleep 60' -NoUsb -Yes -Smoke 1
+check 'smoke test passes while running and leaves no process' '((code == 0)) && [[ $(result) == *exit=running* ]] && ! pgrep -f "^sleep 60"'
+
+cat >"$work/apps/local/demo.json" <<JSON
+{"app": "$app", "args": ["a \$(id) 'b'"], "report": ["--version"], "usb": ["3151:5030"], "logs": ["~/.config/demo/*.log"]}
+JSON
+bench demo -Yes
+check 'a closed usbipd port offers mirrored networking and attaches nothing' '((code == 1)) && has "3240" && grep -qx networkingMode=mirrored "$HOME/.wslconfig" && ! grep -q "usbipd attach" "$CALLS"'
+python3 -m http.server 3240 --bind 127.0.0.1 >/dev/null 2>&1 & listener=$!
+sleep 1
+bench demo -Yes
+check 'profile arguments are passed literally' 'has "hello a \$(id) '"'"'b'"'"'"'
+check 'profile logs and the report are collected' '[[ -f $(echo "$work"/runs/*/logs/"a b.log") && $(cat "$work"/runs/*/report.txt) == "hello --version" ]]'
+check 'the USB device is attached and returned' 'grep -q "attach --wsl --busid 7-2" "$CALLS" && [[ $(grep usbipd "$CALLS" | tail -1) == "usbipd detach --busid 7-2" ]]'
+
+USBIPD_EXIT=1 bench demo -Yes
+check 'a refused USB device stops the run' '((code == 1)) && [[ ! -f $(echo "$work"/runs/*/app.log) ]]'
+check 'only the chosen device is opened, disks are not' '[[ $(bash "$work/src/linux/testbench.sh" nodes 3151:5030 | sort | tr "\n" " ") == "/dev/bus/usb/001/002 /dev/hidraw0 " ]]'
+
+mkdir -p "$work/pack/usr/bin" "$work/pack/usr/share/applications" "$work/pack/DEBIAN"
+cp /bin/true "$work/pack/usr/bin/first"; cp /bin/false "$work/pack/usr/bin/second"
+printf '[Desktop Entry]\nExec=/usr/bin/first %%U\n' >"$work/pack/usr/share/applications/x.desktop"
+printf 'Package: x\nVersion: 1\nArchitecture: all\nMaintainer: x\nDescription: x\n' >"$work/pack/DEBIAN/control"
+dpkg-deb -b "$work/pack" "$work/files/x.deb" >/dev/null; tar -czf "$work/files/x.tar.gz" -C "$work/pack" usr
+bench "$work/files/x.deb" -NoUsb -Yes; check 'a .deb runs without installation' '((code == 0))'
+bench "$work/files/x.tar.gz" -NoUsb -Yes; check 'an archive runs the program of its .desktop file' '((code == 0))'
+rm "$work/pack/usr/share/applications/x.desktop"; tar -czf "$work/files/y.tar.gz" -C "$work/pack" usr
+bench "$work/files/y.tar.gz" -NoUsb -Yes; check 'an ambiguous archive lists its programs' '((code == 1)) && has "usr/bin/second"'
+cp /bin/true "$work/files/arm"
+printf '\267' | dd of="$work/files/arm" bs=1 seek=18 conv=notrunc 2>/dev/null
+[[ $(uname -m) == x86_64 ]] && { bench "$work/files/arm" -NoUsb -Yes; check 'a file for another processor is explained' '((code == 1)) && has "another processor"'; }
+
+printf '[wsl2]\nmemory=4GB\nguiApplications=false\n\n[experimental]\nguiApplications=keep\n' >"$work/home/.wslconfig"
+bench "$app" -NoUsb -Yes
+check '.wslconfig changes one line and is backed up' '[[ $(cat "$work/home/.wslconfig") == $'"'"'[wsl2]\nguiApplications=true\nmemory=4GB\n\n[experimental]\nguiApplications=keep'"'"' ]] && grep -q "guiApplications=false" "$work"/home/.wslconfig.*.bak'
+
+echo '{"app": "x", "ussb": []}' >"$work/apps/local/typo.json"
+bench typo -Yes; check 'a typo in a profile is reported' '((code == 1)) && has "ussb"'
+bench nothing -Yes; check 'an unknown profile is reported' '((code == 1)) && has "nothing"'
+
+printf '#!/bin/sh\nsleep 71\n' >"$work/files/long.sh"
+echo "{\"app\": \"$work/files/long.sh\", \"usb\": [\"3151:5030\"]}" >"$work/apps/local/long.json"
+rm -rf "$work/runs"; : >"$CALLS"
+"$pwsh" -NoProfile -File "$work/src/testbench.ps1" long -Yes >/dev/null 2>&1 & window=$!
+for _ in $(seq 60); do pgrep -f '^sleep 71' >/dev/null && break; sleep 0.5; done
+kill -9 "$(pgrep -f "^[^ ]*pwsh[^ ]* .*testbench.ps1 long" | head -1)" 2>/dev/null; wait "$window" 2>/dev/null
+for _ in $(seq 40); do pgrep -f '^sleep 71' >/dev/null || break; sleep 0.5; done; sleep 1
+text=$(cat "$CALLS")
+check 'closing the window returns the device and ends the application' '! pgrep -f "^sleep 71" >/dev/null && grep -q "usbipd detach --busid 7-2" "$CALLS"'
+exit $failed
