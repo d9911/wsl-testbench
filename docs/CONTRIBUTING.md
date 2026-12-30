@@ -9,45 +9,52 @@ flowchart TD
     Start["command/Start.cmd"] --> Main
 
     subgraph Windows["app/windows: PowerShell"]
-        Main["testbench.ps1<br/>order of the steps"]
-        Main --> Job["job.ps1<br/>file, folder or profile"]
-        Main --> Usb["usb.ps1<br/>choice of the device"]
-        Main --> Packages["packages.ps1<br/>questions about packages"]
-        Main --> Runs["runs.ps1<br/>several files, cleaning"]
+        Main["testbench.ps1<br/>options and order of the steps"]
+        Main --> Job["job.ps1<br/>file, folder, profile, options"]
+        Main --> Usb["usb.ps1<br/>devices"]
         Main --> Wsl["wsl.ps1<br/>WSL commands and .wslconfig"]
-        Main -. hidden process .-> Cleanup["cleanup.ps1<br/>after the window closes"]
+        Main --> Packages["packages.ps1<br/>questions about packages"]
+        Main --> Runs["runs.ps1<br/>several runs, cleaning"]
+        Runs --> Reports["reports.ps1<br/>page, JUnit, ZIP"]
+        Main --> Check["check.ps1<br/>-Check"]
+        Main --> Tools["tools.ps1<br/>help, menu, links, -New"]
+        Usb -. hidden process .-> Cleanup["cleanup.ps1<br/>after the window closes"]
         Packages -. hidden process .-> Download["download.ps1<br/>packages through Windows"]
-        Main --> Lang["lang/<br/>messages"]
     end
 
     Main -- "job.sh" --> Bash
     Cleanup -- "stop" --> Bash
 
     subgraph Linux["app/linux: Bash"]
-        Bash["testbench.sh<br/>start, logs, result"]
-        Bash --> Install["install.sh<br/>missing packages"]
-        Bash --> Devices["devices.sh<br/>access to USB"]
-        Bash --> Unpack["unpack.sh<br/>AppImage, DEB, RPM, archives"]
+        Bash["testbench.sh<br/>list of commands"]
+        Bash --> Run["run.sh<br/>start and end"]
+        Run --> Unpack["unpack.sh<br/>AppImage, DEB, RPM, archives"]
+        Run --> Watch["watch.sh<br/>memory, network, pictures"]
+        Run --> Result["result.sh<br/>logs, hints, result"]
+        Run --> Isolate["isolate.sh<br/>no network, no drives"]
         Unpack --> Overlay["overlay.sh<br/>package over system folders"]
+        Bash --> Install["install.sh<br/>what is missing"]
+        Install --> System["system.sh<br/>apt, dnf, zypper, pacman, apk"]
+        Bash --> Devices["devices.sh<br/>access to USB"]
+        Bash --> Inspect["inspect.sh, trial.sh<br/>package without a start"]
+        Bash --> Facts["facts.sh<br/>answers for -Check"]
     end
-
-    Usb --> Usbipd["usbipd-win"]
-    Cleanup --> Usbipd
-    Bash --> Result["build/runs: result.txt, result.json, app.log, logs"]
 ```
 
 Where to change what:
 
 | Task | File |
 | --- | --- |
-| A new profile key | `$known` in `Read-ProfileFile` and the lists in `Write-Job` (`job.ps1`), then `load_job` (`testbench.sh`) |
-| A new file type | `stage` in `unpack.sh`, the filter in `Select-FileIn` (`job.ps1`) and, if it needs a tool, `unpackers` in `install.sh` |
-| A field of the result | `write_result` in `testbench.sh`; `result.json` keeps the old fields |
-| A message of the Windows half | both `app/windows/lang/Strings.psd1` and `app/windows/lang/ru/Strings.psd1` |
+| A new profile key | `app/profiles/testbench.schema.json`, `Write-Job` in `job.ps1`, `load_job` in `testbench.sh` |
+| A new file type | `unpack` in `unpack.sh`, the filter in `Get-LinuxFiles` (`job.ps1`) and, if it needs a tool, `tools` in `install.sh` |
+| A field of the result | `fact` in `watch.sh` or `result.sh`; old fields of `result.json` stay |
+| A hint | the list in `find_hints` (`result.sh`) |
+| A new option | `param` in `testbench.ps1`, `docs/OPTIONS.md` |
+| A message of the Windows half | `Strings.psd1` in `app/windows/lang` and in each language folder there |
 
 ## Rules
 
-- `testbench.ps1` and `testbench.sh` keep the order of the steps. The other files hold functions and do nothing when loaded, except `cleanup.ps1`, `download.ps1` and `overlay.sh`, which run as separate processes.
+- `testbench.ps1` and `testbench.sh` keep the order of the steps. The other files hold functions and do nothing when loaded, except `cleanup.ps1`, `download.ps1`, `overlay.sh` and `isolate.sh`, which run as separate processes.
 - The scripts must work in Windows PowerShell 5.1. It needs a BOM in `.ps1` and `.psd1` files; `.editorconfig` sets it.
 - Installing packages, changing `.wslconfig` and taking a USB device always need a yes from the user or `-Yes`.
 - A tested package must not leave files in the system folders of Linux.

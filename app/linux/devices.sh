@@ -23,17 +23,18 @@ usb_nodes() {
 }
 
 grant() {
-    local user=$1 pattern node nodes=() try
+    local user=$1 pattern node nodes=() try device found
     id "$user" >/dev/null || return 1
-    if [[ -n $usb ]]; then
+    # Several devices are divided by spaces.
+    for device in $usb; do
         # shellcheck disable=SC2034
         for try in 1 2 3 4 5 6 7 8 9 10; do
-            mapfile -t nodes < <(usb_nodes "$usb")
-            ((${#nodes[@]} > 1)) && break
+            mapfile -t found < <(usb_nodes "$device")
+            ((${#found[@]} > 1)) && break
             sleep 1
         done
-        ((${#nodes[@]})) || say "Linux does not see USB device $usb."
-    fi
+        if ((${#found[@]})); then nodes+=("${found[@]}"); else say "Linux does not see USB device $device."; fi
+    done
     for pattern in ${access[@]+"${access[@]}"}; do
         [[ $pattern =~ ^/dev/[A-Za-z0-9/_*-]+$ ]] || { say "Only /dev paths can be listed: $pattern"; return 1; }
         while IFS= read -r node; do nodes+=("$node"); done < <(compgen -G "$pattern")
@@ -44,4 +45,18 @@ grant() {
         [[ -c $node ]] && chown "$user" "$node" && chmod u+rw "$node" && say "Access: $node"
     done
     return 0
+}
+
+# A board in its boot mode comes back with another ID and gets a new node.
+follow() {
+    local user=$1 device node
+    for ((device = 0; device < 50; device++)); do [[ -e $out/pid ]] && break; sleep 0.2; done
+    while [[ -e $out/pid ]]; do
+        for device in $usb; do
+            while IFS= read -r node; do
+                [[ -c $node && $(stat -c %U "$node") != "$user" ]] && chown "$user" "$node" && chmod u+rw "$node" && say "Access: $node"
+            done < <(usb_nodes "$device")
+        done
+        sleep 1
+    done
 }

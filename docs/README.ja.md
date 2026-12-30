@@ -56,6 +56,8 @@ winget install --exact dorssel.usbipd-win
 
 相対パスは現在のフォルダーが基準です。フォルダーに複数のパッケージがあるときは、新しい順に一覧を表示します。
 
+起動しないときは `.\command\Start.cmd -Check` が WSL、ウィンドウ、ネットワーク、usbipd を調べ、直し方を示します。全オプション：`-Help` または [OPTIONS.md](OPTIONS.md)（英語）。
+
 ## 📦 対応形式
 
 | ファイル | 動作 |
@@ -112,7 +114,7 @@ flowchart LR
 
 ## 🧩 プロジェクト用の設定
 
-プロジェクトのフォルダーに `testbench.json` を置き、`.\command\Start.cmd ..\my-project` を実行します。パスはそのフォルダーが基準で、`*` は最新のファイルを選びます。Testbench は設定を表示し、確認してから使います。
+プロジェクトのフォルダーに `testbench.json` を置き、`.\command\Start.cmd ..\my-project` を実行します。パスはそのフォルダーが基準で、`*` は最新のファイルを選びます。Testbench は設定を表示し、確認してから使います。全キー：[testbench.schema.json](../app/profiles/testbench.schema.json)。
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-終了コードは成功なら 0、失敗なら 1 です。`-Yes` は、WSL の設定変更やパッケージのインストールを含むすべての質問に同意します。複数のファイルを指定するか、フォルダーに `-All` を付けると、最後の表でどれが合格したか分かります。実行ごとのフォルダーにある `result.json` には、スクリプト用に同じ内容が入っています。
+終了コードは成功なら 0、失敗なら 1 です。`-Yes` は、WSL の設定変更やパッケージのインストールを含むすべての質問に同意します。複数のファイルを指定するか、フォルダーに `-All` を付けると、最後の表でどれが合格したか分かります。実行ごとのフォルダーにある `result.json` には、スクリプト用に同じ内容が入っています。`-Picture` はウィンドウを保存し、前回と比べます。メモリ、プロセッサ時間、通信先、書き込んだファイルは毎回記録されます。
+
+`-Inspect` は起動せずにパッケージを調べます：メニュー項目、アイコン、ライセンス、権限、必要なライブラリとディストリビューション。`-InstallTest` は Linux の使い捨てコピーで導入と削除を行い、残ったものを示します。
 
 ## 🔒 パソコンに加える変更
 
@@ -164,7 +168,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🌐 ファイアウォールや VPN などで Linux からインターネットに接続できない場合は、足りないパッケージを Windows 経由でダウンロードするか確認します。
 - 🧹 結果とパッケージのコピーは削除するまで残ります。`command\Clean.cmd` がサイズを表示し、確認してから削除します。
 - 🔏 ログには個人的な情報が含まれることがあります。共有する前に確認してください。
-- 🌍 メッセージは英語とロシア語です。
+- 🌍 メッセージはこの文書と同じ八つの言語です。
 
 ## 🛠️ 使用技術
 
@@ -186,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 側: 展開、アクセス許可、ログ |
 | [app/profiles](../app/profiles) | アプリの設定 |
 | [docs](../docs) | ほかの言語版と画像 |
-| [tools](../tools) | パッケージ作成と 41 項目のチェック |
+| [tools](../tools) | パッケージ作成と 76 項目のチェック |
 | `build` | 実行結果と ZIP。Git には入りません |
 | [Makefile](../Makefile) | コマンドの短い名前: `make help` |
 

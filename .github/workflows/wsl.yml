@@ -1,0 +1,39 @@
+name: Real WSL
+
+# A trial, started by hand: does WSL 2 work on the Windows computers of GitHub?
+# If it does, the same steps are an example for other projects.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      WSL_TESTBENCH_NO_PAUSE: 1
+      WSL_UTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Linux
+        shell: powershell
+        run: |
+          wsl --install --distribution Ubuntu-24.04 --no-launch
+          wsl --set-default-version 2
+          ubuntu2404.exe install --root
+          wsl --list --verbose
+      - name: Look at the computer
+        shell: powershell
+        run: |
+          .\command\Start.cmd -Check
+          exit 0
+      - name: Start a console program
+        shell: powershell
+        run: .\command\Start.cmd -Command "uname -a" -Expect microsoft -NoUsb -Yes
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: runs
+          path: build/runs

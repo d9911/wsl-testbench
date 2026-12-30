@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WSL Testbench",
+  "description": "Settings of an application or a project",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Address of this file, for the editor",
+      "type": "string"
+    },
+    "name": {
+      "description": "Name of the run and its folder",
+      "type": "string"
+    },
+    "app": {
+      "description": "Linux file relative to this file; * picks the newest match",
+      "type": "string"
+    },
+    "command": {
+      "description": "Command inside WSL instead of a file",
+      "type": "string"
+    },
+    "entry": {
+      "description": "Program inside a package that has several",
+      "type": "string"
+    },
+    "args": {
+      "description": "Arguments of the application",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report": {
+      "description": "Arguments of a short run before the start, such as --version",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "usb": {
+      "description": "USB devices, VID:PID",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "access": {
+      "description": "More device nodes to open, such as /dev/uinput",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modules": {
+      "description": "Kernel modules to load",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "packages": {
+      "description": "Linux packages to install after a question",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "logs": {
+      "description": "Files to collect after the run",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "terminal": {
+      "description": "The application works in the console",
+      "type": "boolean"
+    },
+    "smoke": {
+      "description": "Seconds that the application must keep running",
+      "type": "integer"
+    },
+    "timeout": {
+      "description": "Seconds after which a run that does not end is a failure",
+      "type": "integer"
+    },
+    "expect": {
+      "description": "Text that must be in the output",
+      "type": "string"
+    },
+    "exitCode": {
+      "description": "Exit code that means success, 0 by default",
+      "type": "integer"
+    },
+    "env": {
+      "description": "Environment variables",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "workFolder": {
+      "description": "Folder in which the application starts",
+      "type": "string"
+    },
+    "cleanHome": {
+      "description": "Start with an empty home folder",
+      "type": "boolean"
+    },
+    "language": {
+      "description": "Language of the application, such as de_DE.UTF-8",
+      "type": "string"
+    },
+    "display": {
+      "description": "Use only X11 or only Wayland",
+      "enum": [
+        "x11",
+        "wayland"
+      ]
+    },
+    "software": {
+      "description": "Draw without the graphics card",
+      "type": "boolean"
+    },
+    "noNetwork": {
+      "description": "Start without a network",
+      "type": "boolean"
+    },
+    "noDrives": {
+      "description": "Hide the Windows drives from the application",
+      "type": "boolean"
+    },
+    "picture": {
+      "description": "Save pictures of the window",
+      "type": "boolean"
+    },
+    "sha256": {
+      "description": "Expected checksum of the file",
+      "type": "string"
+    },
+    "previous": {
+      "description": "Older version of the package for -InstallTest",
+      "type": "string"
+    },
+    "checks": {
+      "description": "Several checks of one project. Each has a name and replaces the settings above",
+      "type": "array",
+      "items": {
+        "$ref": "#",
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

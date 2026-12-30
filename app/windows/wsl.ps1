@@ -47,3 +47,14 @@ function Start-Keeper {
     $target = @(if ($Distro) { '-d', $Distro }) + '--exec', 'sleep', '86400'
     Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
 }
+
+# Names of the installed distributions. Those of Docker have no use here.
+function Get-Distros {
+    $env:WSL_UTF8 = '1'
+    foreach ($line in & wsl.exe --list --verbose) {
+        # Older versions of WSL print two bytes for each letter.
+        if ($line.Replace("`0", '') -match '^\s*(\*?)\s*(\S+)\s+(\S.*?)\s+([12])\s*$' -and $Matches[2] -notlike 'docker-desktop*') {
+            [pscustomobject]@{ Name = $Matches[2]; Default = [bool]$Matches[1]; Wsl = [int]$Matches[4] }
+        }
+    }
+}

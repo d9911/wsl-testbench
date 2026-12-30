@@ -56,6 +56,8 @@ winget install --exact dorssel.usbipd-win
 
 상대 경로는 현재 폴더를 기준으로 합니다. 폴더에 패키지가 여러 개면 최신 파일부터 목록으로 보여 줍니다.
 
+시작되지 않나요? `.\command\Start.cmd -Check`가 WSL, 창, 네트워크, usbipd를 살펴보고 고칠 점을 알려 줍니다. 모든 옵션: `-Help` 또는 [OPTIONS.md](OPTIONS.md)(영어).
+
 ## 📦 파일 형식
 
 | 파일 | 처리 방법 |
@@ -112,7 +114,7 @@ flowchart LR
 
 ## 🧩 프로젝트 설정
 
-프로젝트 폴더에 `testbench.json`을 넣고 `.\command\Start.cmd ..\my-project`를 실행하세요. 경로는 그 폴더를 기준으로 하고 `*`는 최신 파일을 고릅니다. Testbench는 설정을 먼저 보여 주고 확인을 받은 뒤 사용합니다.
+프로젝트 폴더에 `testbench.json`을 넣고 `.\command\Start.cmd ..\my-project`를 실행하세요. 경로는 그 폴더를 기준으로 하고 `*`는 최신 파일을 고릅니다. Testbench는 설정을 먼저 보여 주고 확인을 받은 뒤 사용합니다. 모든 키: [testbench.schema.json](../app/profiles/testbench.schema.json).
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-성공하면 종료 코드가 0, 실패하면 1입니다. `-Yes`는 WSL 설정 변경과 패키지 설치를 포함한 모든 질문에 동의합니다. 파일을 여러 개 지정하거나 폴더에 `-All`을 붙이면 마지막 표에서 무엇이 통과했는지 볼 수 있습니다. 실행 폴더의 `result.json`에는 스크립트에서 쓸 같은 내용이 들어 있습니다.
+성공하면 종료 코드가 0, 실패하면 1입니다. `-Yes`는 WSL 설정 변경과 패키지 설치를 포함한 모든 질문에 동의합니다. 파일을 여러 개 지정하거나 폴더에 `-All`을 붙이면 마지막 표에서 무엇이 통과했는지 볼 수 있습니다. 실행 폴더의 `result.json`에는 스크립트에서 쓸 같은 내용이 들어 있습니다. `-Picture`는 창을 저장해 지난 실행과 비교합니다. 메모리, 프로세서 시간, 네트워크 주소, 기록한 파일은 실행할 때마다 남습니다.
+
+`-Inspect`는 시작하지 않고 패키지를 살펴봅니다: 메뉴 항목, 아이콘, 라이선스, 권한, 필요한 라이브러리와 배포판. `-InstallTest`는 Linux의 일회용 사본에 설치하고 지운 뒤 남은 것을 보여 줍니다.
 
 ## 🔒 컴퓨터에서 바뀌는 것
 
@@ -164,7 +168,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🌐 방화벽이나 VPN 때문에 Linux에서 인터넷에 연결할 수 없으면 부족한 패키지를 Windows를 통해 내려받을지 묻습니다.
 - 🧹 결과와 패키지 사본은 지울 때까지 남습니다. `command\Clean.cmd`가 크기를 보여 주고 먼저 묻습니다.
 - 🔏 로그에는 개인 정보가 있을 수 있습니다. 공유하기 전에 확인하세요.
-- 🌍 메시지는 영어와 러시아어로 나옵니다.
+- 🌍 메시지는 이 글과 같은 여덟 언어로 나옵니다.
 
 ## 🛠️ 기술
 
@@ -186,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 부분: 압축 해제, 접근 권한, 로그 |
 | [app/profiles](../app/profiles) | 앱 설정 |
 | [docs](../docs) | 다른 언어로 된 이 문서와 그림 |
-| [tools](../tools) | 묶기와 검사 41개 |
+| [tools](../tools) | 묶기와 검사 76개 |
 | `build` | 실행 결과와 ZIP, Git에는 포함되지 않음 |
 | [Makefile](../Makefile) | 명령의 짧은 이름: `make help` |
 

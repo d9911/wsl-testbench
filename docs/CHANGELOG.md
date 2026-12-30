@@ -2,6 +2,22 @@
 
 The text of a version becomes the description of its release on GitHub.
 
+## 0.0.3
+
+One hundred steps, listed in the [roadmap](https://github.com/d9911/wsl-testbench/blob/main/docs/ROADMAP.md).
+
+- `-Check` looks at WSL, windows, network and usbipd and says what to fix.
+- `-Inspect` looks into a package without starting it. `-InstallTest` installs, updates and removes it in a throw-away copy of Linux and shows what is left.
+- `-Picture` saves the window and compares it with the last run. Every run records memory, processor time, network addresses and written files.
+- Hints explain frequent errors, such as a program built on a newer Linux.
+- New ways to start: links, several distributions, several `checks` of one project, an empty home folder, another language, no network.
+- A page and a JUnit file after several runs, `-Runs` for all results, `-Report` for one ZIP without your user name.
+- Several USB devices at once. `-Reattach` takes a board again after it restarts.
+- Missing packages also with `dnf`, `zypper`, `pacman` and `apk`.
+- Messages in eight languages. All options: `-Help`.
+
+Checked on Linux with stand-ins for WSL and USB. The list of what real Windows still has to confirm is in the roadmap.
+
 ## 0.0.2
 
 - Several files in one start, or every package of a folder with `-All`. A table at the end shows which of them passed.

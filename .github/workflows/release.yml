@@ -24,7 +24,7 @@ jobs:
       - name: Install the tools for the tests
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends cpio dpkg-dev rpm rpm2cpio shellcheck zstd
+          sudo apt-get install -y --no-install-recommends cpio dpkg-dev imagemagick rpm rpm2cpio shellcheck x11-utils xvfb zstd
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Check the scripts
         run: |
@@ -61,10 +61,41 @@ jobs:
           # It must start, load its messages and report the missing profile.
           if ($LASTEXITCODE -ne 1 -or $text -notmatch 'no-such-profile|WSL is missing') { exit 1 }
           exit 0
+      - name: Commands that need no Linux
+        shell: powershell
+        env:
+          WSL_TESTBENCH_NO_PAUSE: 1
+        run: |
+          function Test-Command([string]$Name, [string[]]$Options, [string]$Expected) {
+              $text = (& .\unpacked\wsl-testbench\command\Start.cmd @Options) -join "`n"
+              if ($LASTEXITCODE -ne 0 -or $text -notmatch $Expected) { Write-Host "FAIL $Name"; Write-Host $text; exit 1 }
+              Write-Host "ok   $Name"
+          }
+          $version = (Get-Content app\VERSION).Trim()
+          Test-Command 'version' @('-Version') ([regex]::Escape($version))
+          Test-Command 'help' @('-Help') '-InstallTest'
+          New-Item -ItemType Directory sample | Out-Null
+          Test-Command 'new project' @('-New', 'sample') 'testbench.json'
+          if ((Get-Content sample\testbench.json -Raw | ConvertFrom-Json).smoke -ne 15) { exit 1 }
+          $key = 'HKCU:\Software\Classes\SystemFileAssociations\.deb\shell\WslTestbench'
+          Test-Command 'add the menu' @('-AddMenu') '.'
+          if ((Get-ItemProperty "$key\command").'(default)' -notlike '*Start.cmd" "%1"') { Write-Host 'FAIL menu command'; exit 1 }
+          Test-Command 'remove the menu' @('-RemoveMenu') '.'
+          if (Test-Path $key) { Write-Host 'FAIL menu is still there'; exit 1 }
+          # Every language must load in the PowerShell of Windows and have the same messages.
+          $keys = (Import-LocalizedData -BaseDirectory app\windows\lang -FileName Strings.psd1 -UICulture en-US).Keys | Sort-Object
+          foreach ($folder in Get-ChildItem app\windows\lang -Directory) {
+              $other = (Import-LocalizedData -BaseDirectory $folder.FullName -FileName Strings.psd1 -UICulture en-US).Keys | Sort-Object
+              if (Compare-Object $keys $other) { Write-Host "FAIL $($folder.Name)"; exit 1 }
+              Write-Host "ok   $($folder.Name)"
+          }
+          exit 0
       - uses: actions/upload-artifact@v7
         with:
           name: wsl-testbench
-          path: build/wsl-testbench.zip
+          path: |
+            build/wsl-testbench.zip
+            build/wsl-testbench.json
           if-no-files-found: error
 
   publish:
@@ -90,5 +121,6 @@ jobs:
           fi
           awk -v start="## $version" '$0 == start { found = 1; next } /^## / { found = 0 } found' docs/CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "Describe $version in docs/CHANGELOG.md"; exit 1; }
-          gh release create "v$version" files/wsl-testbench.zip --target "$GITHUB_SHA" --latest \
+          (cd files && sha256sum -- * > ../SHA256SUMS.txt)
+          gh release create "v$version" files/* SHA256SUMS.txt --target "$GITHUB_SHA" --latest \
             --title "WSL Testbench $version" --notes-file notes.md

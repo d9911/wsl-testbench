@@ -10,10 +10,38 @@ check_elf() {
     machine=$(od -An -tu2 -j18 -N2 "$1" | tr -d ' ')
     case $machine:$(uname -m) in
         62:x86_64 | 183:aarch64) ;;
-        62:* | 183:*) say "This file is built for another processor ($(uname -m) is needed)."; return 1 ;;
+        62:* | 183:*)
+            [[ -n $(emulator_for "$1") ]] && command -v "$(emulator_for "$1")" >/dev/null && { say 'Another processor: starting through QEMU.'; return 0; }
+            say "This file is built for another processor ($(uname -m) is needed)."
+            return 1
+            ;;
     esac
+    note_glibc "$1"
     ldd "$1" 2>/dev/null | awk '/not found/ {print "Missing library: " $1}'
     return 0
+}
+
+# QEMU can start programs for another processor, slowly and only when they bring
+# all libraries: Go, Rust with musl and other static programs.
+emulator_for() {
+    is_elf "$1" || return 0
+    case $(od -An -tu2 -j18 -N2 "$1" | tr -d ' '):$(uname -m) in
+        183:x86_64) say qemu-aarch64-static ;;
+        62:aarch64) say qemu-x86_64-static ;;
+    esac
+}
+
+# Sets "glibc" to the newest version of the C library that a program asks for.
+note_glibc() {
+    glibc=$(grep -aoE 'GLIBC_2\.[0-9]+' "$1" | sort -Vu | tail -1)
+    glibc=${glibc#GLIBC_}
+}
+
+programs() { find "$1" -type f -perm -u+x ! -name '*.so*' | sort | head -20; }
+
+# A Windows path as Linux sees it.
+local_path() {
+    if [[ $1 =~ ^[A-Za-z]:[\\/] || $1 == \\\\* ]]; then wslpath -u "$1"; else say "$1"; fi
 }
 
 desktop_file() {
@@ -87,11 +115,12 @@ can_mount() {
 
 # Sets "copy" to a copy of the chosen file on the Linux disk.
 take_copy() {
-    local source=$app
-    [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
+    local source
+    source=$(local_path "$app")
     [[ -f $source ]] || { say "File not found: $app"; return 1; }
     copy=$folder/${source##*/}
-    cmp -s "$source" "$copy" || cp "$source" "$copy"
+    cmp -s "$source" "$copy" || cp "$source" "$copy" || return 1
+    say "$(stat -c %s "$copy") $(sha256sum "$copy" | cut -d' ' -f1)" >"$folder/file"
 }
 
 is_archive() { [[ ${1,,} =~ \.(tar(\.[a-z0-9]+)?|tgz|txz|zip|deb|rpm)$ ]]; }
@@ -143,6 +172,7 @@ stage() {
     chmod u+x "$copy" || return 1
     check_elf "$copy" || return 1
     start=("$copy")
+    [[ -z $(emulator_for "$copy") ]] || start=("$(emulator_for "$copy")" "$copy")
     if [[ ${copy,,} == *.appimage ]] && ! can_mount "$copy"; then
         say 'No FUSE for this AppImage, unpacking it.'
         mkdir "$root" && (cd "$root" && "$copy" --appimage-extract >/dev/null 2>&1) && [[ -x $root/squashfs-root/AppRun ]] ||

@@ -56,6 +56,8 @@ Zieh eine Datei oder einen Ordner auf `command\Start.cmd`, öffne es und wähle 
 
 Relative Pfade beginnen im aktuellen Ordner. Enthält ein Ordner mehrere Pakete, zeigt Testbench sie an, das neueste zuerst.
 
+Etwas startet nicht? `.\command\Start.cmd -Check` prüft WSL, Fenster, Netzwerk und usbipd und sagt, was zu tun ist. Alle Optionen: `-Help` oder [OPTIONS.md](OPTIONS.md) (Englisch).
+
 ## 📦 Dateiformate
 
 | Datei | Was passiert |
@@ -112,7 +114,7 @@ Ein Druck auf einer Hall-Effekt-Tastatur, in WSL gelesen von [HallJoy](https://g
 
 ## 🧩 Einstellungen für dein Projekt
 
-Leg `testbench.json` in den Projektordner und starte `.\command\Start.cmd ..\my-project`. Die Pfade darin beginnen in diesem Ordner, `*` nimmt die neueste Datei. Testbench zeigt diese Einstellungen und fragt, bevor es sie verwendet.
+Leg `testbench.json` in den Projektordner und starte `.\command\Start.cmd ..\my-project`. Die Pfade darin beginnen in diesem Ordner, `*` nimmt die neueste Datei. Testbench zeigt diese Einstellungen und fragt, bevor es sie verwendet. Alle Schlüssel: [testbench.schema.json](../app/profiles/testbench.schema.json).
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Fragen zu, auch Änderungen an den WSL-Einstellungen und der Installation von Paketen. Nenne mehrere Dateien oder ergänze `-All` für einen Ordner: Am Ende zeigt eine Tabelle, welche bestanden haben. `result.json` im Ordner des Laufs enthält dieselben Angaben für Skripte.
+Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Fragen zu, auch Änderungen an den WSL-Einstellungen und der Installation von Paketen. Nenne mehrere Dateien oder ergänze `-All` für einen Ordner: Am Ende zeigt eine Tabelle, welche bestanden haben. `result.json` im Ordner des Laufs enthält dieselben Angaben für Skripte. `-Picture` speichert das Fenster und vergleicht es mit dem letzten Lauf. Speicher, Prozessorzeit, Netzwerkadressen und geschriebene Dateien werden bei jedem Lauf festgehalten.
+
+`-Inspect` untersucht ein Paket, ohne es zu starten: Menüeintrag, Symbol, Lizenz, Rechte, nötige Bibliotheken und Distributionen. `-InstallTest` installiert und entfernt es in einer Wegwerfkopie deines Linux und zeigt, was übrig bleibt.
 
 ## 🔒 Was sich auf deinem Rechner ändert
 
@@ -164,7 +168,7 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 - 🌐 Hat Linux keinen Internetzugang, etwa wegen einer Firewall oder eines VPN, bietet Testbench an, fehlende Pakete über Windows herunterzuladen.
 - 🧹 Ergebnisse und Kopien der Pakete bleiben, bis du sie löschst: `command\Clean.cmd` zeigt ihre Größe und fragt vorher.
 - 🔏 Protokolle können private Daten enthalten. Lies sie, bevor du sie weitergibst.
-- 🌍 Meldungen gibt es auf Englisch und Russisch.
+- 🌍 Meldungen gibt es in den acht Sprachen dieses Textes.
 
 ## 🛠️ Technologien
 
@@ -186,7 +190,7 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 | [app/linux](../app/linux) | der Linux-Teil: Entpacken, Zugriff, Protokolle |
 | [app/profiles](../app/profiles) | Einstellungen für Anwendungen |
 | [docs](../docs) | dieser Text in anderen Sprachen, Bilder |
-| [tools](../tools) | Packen und 41 Prüfungen |
+| [tools](../tools) | Packen und 76 Prüfungen |
 | `build` | Ergebnisse der Läufe und das ZIP, nicht in Git |
 | [Makefile](../Makefile) | kurze Namen für die Befehle: `make help` |
 

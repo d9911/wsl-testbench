@@ -9,7 +9,9 @@ work=$(mktemp -d)
 trap 'pkill -f "^sleep 86400"; kill "${listener:-}" 2>/dev/null; rm -rf "$work"' EXIT
 mkdir "$work/app"
 cp -r "$root/app/windows" "$root/app/linux" "$work/app/"
-mkdir -p "$work/app/profiles/local" "$work/bin" "$work/home" "$work/files" "$work/sys/7-2/7-2:1.0"
+cp "$root/app/VERSION" "$work/app/"
+mkdir -p "$work/app/profiles/local" "$work/docs" "$work/bin" "$work/home" "$work/files" "$work/sys/7-2/7-2:1.0"
+cp "$root/app/profiles/testbench.schema.json" "$work/app/profiles/"; cp "$root/docs/OPTIONS.md" "$work/docs/"
 # Linux has no hidden windows and no administrator prompt.
 sed -i 's/ -WindowStyle Hidden//; s/ -Verb RunAs//' "$work/app/windows/"*.ps1
 cat >"$work/bin/wsl.exe" <<'FAKE'
@@ -20,6 +22,7 @@ while (($#)); do
         --shutdown) pkill -f '^sleep 86400'; exit 0 ;;
         -d | -u) shift 2 ;;
         --cd) cd "$2" || exit 1; shift 2 ;;
+        --list) printf '  NAME            STATE           VERSION\n* Ubuntu          Running         2\n  Debian          Stopped         2\n'; exit 0 ;;
         --exec | --) shift; exec "$@" ;;
         *) echo "unexpected: $1" >&2; exit 9 ;;
     esac
@@ -147,7 +150,7 @@ bench "$work/files/second-1.0.tar.gz" -Entry usr/bin/first -NoUsb -Yes; check '-
 bench "$work/files/y.tar.gz" -NoUsb -Yes; check 'an ambiguous archive lists its programs' '((code == 1)) && has "usr/bin/second"'
 cp /bin/true "$work/files/arm"
 printf '\267' | dd of="$work/files/arm" bs=1 seek=18 conv=notrunc 2>/dev/null
-[[ $(uname -m) == x86_64 ]] && { bench "$work/files/arm" -NoUsb -Yes; check 'a file for another processor is explained' '((code == 1)) && has "another processor"'; }
+[[ $(uname -m) == x86_64 ]] && ! command -v qemu-aarch64-static >/dev/null && { bench "$work/files/arm" -NoUsb -Yes; check 'a file for another processor is explained' '((code == 1)) && has "another processor"'; }
 
 if [[ $(id -u) == 0 ]] && command -v apt-get dpkg-scanpackages >/dev/null; then
     # A package server that answers only to download.ps1, and a Linux that cannot reach it.
@@ -237,6 +240,99 @@ check '.wslconfig changes one line and is backed up' '[[ $(cat "$work/home/.wslc
 echo '{"app": "x", "ussb": []}' >"$work/app/profiles/local/typo.json"
 bench typo -Yes; check 'a typo in a profile is reported' '((code == 1)) && has "ussb"'
 bench nothing -Yes; check 'an unknown profile is reported' '((code == 1)) && has "nothing"'
+
+# --- 0.0.3
+bench "$app" -NoUsb -Yes -Expect hello -ExitCode 0 -Variables 'A=1;B=2 3' -WorkFolder /usr -Arguments "x 'y z'"
+check 'options reach the application' '((code == 0)) && grep -q "^env=(.A=1. .B=2 3.)" "$work"/build/runs/*/job.sh && grep -q "^args=(.x. .y z.)" "$work"/build/runs/*/job.sh && grep -q "^workdir=./usr." "$work"/build/runs/*/job.sh'
+bench -Command 'echo $HOME; echo $A; pwd; echo $LANG' -NoUsb -Yes -CleanHome -Variables 'A=b c' -WorkFolder /usr
+check 'variables, folder and an empty home folder' '((code == 0)) && has "wsl-testbench/command/home" && has "b c" && grep -qx /usr <<<"$text"'
+bench -Command 'exit 3' -NoUsb -Yes -ExitCode 3; check 'another exit code can mean success' '((code == 0))'
+bench -Command 'echo x' -NoUsb -Yes -Expect missing; check 'a missing text is a failure' '((code == 1)) && has "expected text is missing: missing"'
+bench -Command 'sleep 61' -NoUsb -Yes -Timeout 1; check 'a run that does not end is a failure' '((code == 1)) && has "still running after 1 s"'
+bench -Command 'cat /proc/net/dev | wc -l; ls /mnt' -NoUsb -Yes -NoNetwork -NoDrives; check 'an application without a network sees only its own' '((code == 0)) && grep -qx 3 <<<"$text"'
+bench -Command 'kill -SEGV $$' -NoUsb -Yes; check 'a crash is explained' '((code == 1)) && has "segmentation fault" && ! has "run.sh: line"'
+bench -Command 'python3 -c "import time; a = bytearray(60000000); time.sleep(3)"' -NoUsb -Yes
+check 'memory is measured' '(($(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"memoryMb\"])" "$work"/build/runs/*/result.json) >= 60))'
+sum=$(sha256sum "$app" | cut -d' ' -f1)
+bench "$app" -NoUsb -Yes -Sha256 "$sum"; check 'the right checksum starts the file' '((code == 0)) && grep -q "$sum" "$work"/build/runs/*/result.json'
+bench "$app" -NoUsb -Yes -Sha256 "${sum/[0-9]/x}"; check 'a wrong checksum stops the run' '((code == 1)) && has "$sum" && [[ -z $(result) ]]'
+bench "$app" -NoUsb -Yes -Repeat 2 -Distro Ubuntu,Debian
+check 'repeats and distributions make one table' '((code == 0)) && has "[4/4]" && has "Debian, #2" && grep -q -- "-d Debian" "$CALLS" && ls "$work"/build/runs/*-report/index.html >/dev/null && python3 -c "import sys, xml.dom.minidom as x; assert x.parse(sys.argv[1]).documentElement.getAttribute(\"tests\") == \"4\"" "$work"/build/runs/*-report/junit.xml'
+"$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" "$app" -NoUsb -Yes >"$work/text" 2>&1; text=$(<"$work/text")
+check 'the last run is named' 'has "Last time: PASS"'
+"$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" -Runs >"$work/text" 2>&1; code=$?; text=$(<"$work/text")
+check '-Runs lists the runs and writes a page' '((code == 0)) && (($(grep -c ^PASS <<<"$text") == 5)) && [[ -f $work/build/runs/index.html ]]'
+USERNAME=hello "$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" -Report -Yes >"$work/text" 2>&1; code=$?
+mkdir "$work/zip"; python3 -m zipfile -e "$work"/build/report-*.zip "$work/zip"
+check '-Report replaces the user name' '((code == 0)) && grep -qx "user" <(tr -d " " <"$work/zip/app.log") && [[ -f $work/zip/result.json ]]'
+
+mkdir -p "$work/checks/build"; cp "$app" "$work/checks/build/tool 1.2.sh"
+cat >"$work/checks/testbench.json" <<'JSON'
+{"app": "build/tool*.sh", "env": {"X": "1"}, "checks": [
+ {"name": "good", "args": ["one"], "expect": "hello one"}, {"name": "bad", "args": ["two"], "expect": "hello one"}]}
+JSON
+bench "$work/checks" -NoUsb -Yes; check 'checks of a project run one after another' '((code == 1)) && has "PASS  checks, good" && has "FAIL  checks, bad" && [[ $(grep -c "brings its own" <<<"$text") == 1 ]]'
+bench "$work/checks" -Only good -NoUsb -Yes; check '-Only runs one check' '((code == 0)) && has "hello one"'
+python3 - "$root" <<'PY' && echo 'ok    the schema and the keys of the job agree' || { echo 'FAIL  the schema and the keys of the job agree'; failed=1; }
+import json, re, sys
+keys = set(json.load(open(sys.argv[1] + '/app/profiles/testbench.schema.json'))['properties']) - {'$schema', 'checks', 'sha256'}
+job = open(sys.argv[1] + '/app/windows/job.ps1', encoding='utf-8-sig').read().split('function Write-Job')[1]
+sys.exit(bool(keys - set(re.findall(r"'(\w+)'", job)) - {'smoke', 'timeout'}))
+PY
+mkdir -p "$work/fresh/out"; cp "$work/files/x.deb" "$work/fresh/out/tool_1.4.2_amd64.deb"
+bench -New "$work/fresh"; check '-New writes settings with a pattern' '((code == 0)) && [[ $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"app\"])" "$work/fresh/testbench.json") == "out/tool_*_amd64.deb" ]]'
+bench "$work/fresh" -NoUsb -Yes -Smoke 0; check 'settings from -New start' '((code == 0))'
+bench -New "$work/fresh"; check '-New does not replace settings' '((code == 1)) && has "already exists"'
+
+python3 -m http.server 3243 --bind 127.0.0.1 --directory "$work/files" >/dev/null 2>&1 & web=$!
+echo '{"tag_name": "v9.0.1"}' >"$work/files/latest.json"; sleep 1
+bench 'http://127.0.0.1:3243/x.deb' -NoUsb -Yes; check 'a link is downloaded and started' '((code == 0)) && has "Download x.deb" || ((code == 0)) && [[ -f $work/build/downloads/x.deb ]]'
+WSL_TESTBENCH_API=http://127.0.0.1:3243/latest.json bench -Update; check 'a new version is named' '((code == 0)) && has "9.0.1"'
+kill "$web"
+
+bench -Version; check '-Version' 'has "WSL Testbench $(<"$root/app/VERSION")"'
+bench -Help; check '-Help shows every option' '((code == 0)) && python3 - "$root" "$work/text" <<<"
+import re, sys
+options = set(re.findall(r\"\\\$(\w+)\", open(sys.argv[1] + \"/app/windows/testbench.ps1\", encoding=\"utf-8-sig\").read().split(\"param(\")[1].split(\"\\n)\")[0])) - {\"App\", \"true\"}
+shown = open(sys.argv[2]).read()
+missing = [o for o in options if \"-\" + o not in shown]
+sys.exit(\" \".join(missing) or 0)"'
+bench -ListDistros; check '-ListDistros' '((code == 0)) && has "* Ubuntu  WSL 2"'
+bench -ListUsb; check '-ListUsb' '((code == 0)) && has "3151:5030"'
+bench -Check; check '-Check names what to fix' 'has "glibc" && has "usbipd" && grep -Eq "^(WARN|FAIL) .*(sound|graphics)" <<<"$text"'
+cat >"$work/app/profiles/local/two.json" <<JSON
+{"app": "$app", "usb": ["3151:5030", "0414:a00b"]}
+JSON
+bench two -Yes; check 'two USB devices go to Linux and come back' '((code == 0)) && grep -q "attach --wsl --busid 4-8" "$CALLS" && grep -q "attach --wsl --busid 7-2" "$CALLS" && [[ $(grep -c "usbipd detach" "$CALLS") -ge 2 ]]'
+bench two -Yes -KeepUsb; check '-KeepUsb leaves them in Linux' '((code == 0)) && has "stay in Linux" && ! grep -q "usbipd detach" "$CALLS"'
+bench "$app" -Usb 7-2 -Yes -Reattach; check '-Reattach leaves the work to usbipd' '((code == 0)) && grep -q -- "--busid 7-2 --auto-attach" "$CALLS" && grep -q "testbench.sh follow" "$CALLS" && grep -q "detach --busid 7-2" "$CALLS"'
+printf '1\n\n' | "$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" -NoUsb >"$work/text" 2>&1; text=$(<"$work/text")
+check 'the menu offers the last applications' 'has "an app.sh"'
+
+chmod 4755 "$work/pack/usr/bin/second"; dpkg-deb -b "$work/pack" "$work/files/bad.deb" >/dev/null; chmod 755 "$work/pack/usr/bin/second"
+bench "$work/files/bad.deb" -Inspect -Entry usr/bin/first; check '-Inspect finds problems and starts nothing' '((code == 1)) && has "setuid" && has "No licence" && ! has "Starting" && [[ -f $(echo "$work"/build/runs/*/inspect.txt) ]]'
+if [[ $(id -u) == 0 ]]; then
+    mkdir -p "$work/trial/DEBIAN" "$work/trial/usr/share/wtb-trial"; echo 1 >"$work/trial/usr/share/wtb-trial/data"
+    printf 'Package: wtb-trial\nVersion: 1\nArchitecture: all\nMaintainer: x\nDescription: x\n' >"$work/trial/DEBIAN/control"
+    dpkg-deb -b "$work/trial" "$work/files/trial1.deb" >/dev/null
+    sed -i 's/Version: 1/Version: 2/' "$work/trial/DEBIAN/control"; printf '#!/bin/sh\necho x >/usr/share/wtb-left\n' >"$work/trial/DEBIAN/postinst"; chmod 755 "$work/trial/DEBIAN/postinst"
+    dpkg-deb -b "$work/trial" "$work/files/trial2.deb" >/dev/null
+    bench "$work/files/trial2.deb" -InstallTest -Previous "$work/files/trial1.deb"
+    check '-InstallTest tries an update and finds what is left' '((code == 0)) && has "OK    install 1" && has "OK    install 2" && has "/usr/share/wtb-left" && [[ ! -e /usr/share/wtb-left ]] && ! dpkg -s wtb-trial >/dev/null 2>&1'
+fi
+if command -v Xvfb xwininfo import >/dev/null && command -v xmessage >/dev/null; then
+    Xvfb :87 -screen 0 800x600x24 >/dev/null 2>&1 & screen=$!; sleep 1
+    DISPLAY=:87 bench -Command 'xmessage -geometry 300x200 hello' -NoUsb -Yes -Smoke 5 -Picture
+    check '-Picture saves the window' '((code == 0)) && [[ -s $(echo "$work"/build/runs/*/window-first.png) ]] && has "Window: after"'
+    DISPLAY=:87 "$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" -Command 'xmessage -geometry 300x200 other' -NoUsb -Yes -Smoke 5 -Picture >"$work/text" 2>&1; text=$(<"$work/text"); kill "$screen"
+    check 'pictures of two runs are compared' '[[ $text =~ Picture:\ [0-9.]+%\ differs ]] && ! has "Picture: 0% differs"'
+fi
+
+# Other distributions: stand-ins for their package managers.
+mkdir "$work/fedora"; for tool in dnf rpm pacman; do printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\n[[ "$*" == *whatprovides* || "$*" == "-Q "* ]] && exit 1\nexit 0\n' "$tool" >"$work/fedora/$tool"; done; chmod +x "$work/fedora/"*
+: >"$CALLS"
+text=$(PATH="$work/fedora:$PATH"; say() { printf '%s\n' "$*"; }; . "$work/app/linux/system.sh"; manager() { echo dnf; }; library_package libgtk-3.so.0; packages=(); need_tool wtb-none xz-utils; echo "${packages[*]}"; missing=('libgtk-3.so.0()(64bit)'); install_missing)
+check 'Fedora gets its own package names' 'has "libgtk-3.so.0()(64bit)" && grep -qx xz <<<"$text" && grep -q "dnf install -y .*libgtk-3.so.0()(64bit)" "$CALLS"'
 
 printf '#!/bin/sh\nsleep 71\n' >"$work/files/long.sh"
 echo "{\"app\": \"$work/files/long.sh\", \"usb\": [\"3151:5030\"]}" >"$work/app/profiles/local/long.json"

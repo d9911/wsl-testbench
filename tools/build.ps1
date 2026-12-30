@@ -26,4 +26,17 @@ try {
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root $file), "wsl-testbench/$file")
     }
 } finally { $archive.Dispose() }
+# A manifest for Scoop: scoop install https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.json
+$manifest = [ordered]@{
+    version = $version
+    description = 'Runs Linux applications on Windows and gives them USB devices'
+    homepage = 'https://github.com/d9911/wsl-testbench'
+    license = 'MIT'
+    url = "https://github.com/d9911/wsl-testbench/releases/download/v$version/wsl-testbench.zip"
+    hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLower()
+    extract_dir = 'wsl-testbench'
+    bin = , @('command\Start.cmd', 'testbench')
+    persist = 'build', 'app\profiles\local'
+}
+[IO.File]::WriteAllText([IO.Path]::Combine($root, 'build', 'wsl-testbench.json'), ($manifest | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding $false))
 Write-Host "build\wsl-testbench.zip: version $version, $($files.Count) files"

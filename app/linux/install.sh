@@ -3,31 +3,31 @@
 # shellcheck shell=bash disable=SC2034,SC2154
 
 # Tools that unpack the chosen file and are not part of a small distribution.
-unpackers() {
+tools() {
     local tool
     case ${app,,} in
-        *.rpm) for tool in rpm2cpio cpio; do command -v "$tool" >/dev/null || packages+=("$tool"); done ;;
-        *.zip) command -v unzip >/dev/null || packages+=(unzip) ;;
-        *.zst) command -v zstd >/dev/null || packages+=(zstd) ;;
-        *.xz | *.txz) command -v xz >/dev/null || packages+=(xz-utils) ;;
+        *.deb) need_tool dpkg-deb dpkg ;;
+        *.rpm) for tool in rpm2cpio cpio; do need_tool "$tool" "$tool"; done ;;
+        *.zip) need_tool unzip unzip ;;
+        *.zst) need_tool zstd zstd ;;
+        *.xz | *.txz) need_tool xz xz-utils ;;
     esac
 }
-
-is_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
 
 # Sets "missing" to the listed packages that are not installed.
 find_missing() {
     local package
     missing=()
-    [[ -n $command ]] || unpackers
+    [[ -n $command ]] || tools
     for package in ${packages[@]+"${packages[@]}"}; do
-        [[ $package =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { say "Bad package name: $package" >&2; return 1; }
+        [[ $package =~ ^[A-Za-z0-9][A-Za-z0-9+._-]+(\(\)\(64bit\))?$ ]] || { say "Bad package name: $package" >&2; return 1; }
         is_installed "$package" || missing+=("$package")
     done
 }
 
 offline() {
     local missing server servers=()
+    [[ $(manager) == apt ]] || return 0
     find_missing && ((${#missing[@]})) || return 0
     while IFS= read -r server; do
         [[ $server == https://* ]] && server=${server#https://} && [[ $server != *:* ]] && server+=:443
@@ -44,24 +44,14 @@ offline() {
     say "${servers[*]}"
 }
 
-install_missing() {
-    local limits=(-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=1 -o DPkg::Lock::Timeout=30)
-    command -v apt-get >/dev/null || return 1
-    if [[ $proxy =~ ^http://127\.0\.0\.1:[0-9]+$ ]]; then
-        limits+=(-o "Acquire::http::Proxy=$proxy" -o "Acquire::https::Proxy=$proxy" -o Acquire::http::Pipeline-Depth=0)
-    fi
-    say "Installing: ${missing[*]}"
-    timeout 180 apt-get "${limits[@]}" update
-    DEBIAN_FRONTEND=noninteractive timeout --foreground 900 \
-        apt-get "${limits[@]}" install -y --no-install-recommends "${missing[@]}"
-}
-
 prepare() {
     local module missing
     find_missing || return 1
     if ((${#missing[@]})); then
         [[ -z $offline ]] && install_missing || say "Not installed: ${missing[*]}. Trying without them."
     fi
+    [[ -n $language && $language == *.* ]] && command -v localedef >/dev/null && ! locale -a 2>/dev/null | grep -qix "${language/UTF-8/utf8}" &&
+        { localedef -i "${language%%.*}" -f "${language#*.}" "$language" || say "Linux does not know the language $language."; }
     [[ -n $usb ]] && modules+=(vhci-hcd)
     for module in ${modules[@]+"${modules[@]}"}; do
         [[ $module =~ ^[A-Za-z0-9_-]+$ ]] || { say "Bad module name: $module"; return 1; }
@@ -79,44 +69,46 @@ missing_depends() {
     done < <(dpkg-deb -f "$1" Pre-Depends Depends 2>/dev/null | sed 's/^[A-Za-z-]*: //' | tr ',' '\n')
 }
 
-# The package that has a shared library, by the naming rule of Debian and Ubuntu:
-# libgtk-3.so.0 is in libgtk-3-0, libXtst.so.6 in libxtst6. Only names that apt
-# knows are printed. "t64" is the ending of many of them since 2024.
-library_package() {
-    local base=${1%%.so*} version=${1#*.so} name
-    version=${version#.}
-    base=${base,,}
-    base=${base//_/-}
-    [[ -n $version && $base == *[0-9] ]] && version=-$version
-    for name in "$base$version" "$base${version}t64" \
-        "$(sed -E 's/-([0-9])/\1/' <<<"$base")$version" "$(sed -E 's/-([0-9])/\1/' <<<"$base")${version}t64"; do
-        LC_ALL=C apt-cache policy "$name" 2>/dev/null | grep -q 'Candidate: [^(]' && { say "$name"; return; }
-    done
-}
-
-# Packages with the libraries that an RPM, an Arch package or an archive lacks.
-# A .deb names its packages itself, see needs().
+# Packages with the libraries that the chosen file lacks. On Debian and Ubuntu a
+# .deb names its packages itself, see needs().
 libraries() {
     local copy program root=$folder/unpacked files=() file library
-    [[ -z $command && ${app,,} != *.deb ]] && is_archive "$app" && command -v apt-cache >/dev/null || return 0
+    [[ -z $command && ( ${app,,} != *.deb || $(manager) != apt ) ]] || return 0
     mkdir -p "$folder"
-    { take_copy && unpack; } >/dev/null 2>&1 || return 0
-    files=("$root/$program")
-    # A start script says nothing about libraries, the programs next to it do.
-    is_elf "${files[0]}" || mapfile -t files < <(find "$root" -type f -perm -u+x ! -name '*.so*' | sort | head -20)
-    for file in "${files[@]}"; do
-        is_elf "$file" && LC_ALL=C ldd "$file" 2>/dev/null | awk '/not found/ {print $1}'
+    take_copy >/dev/null || return 0
+    if is_archive "$copy"; then
+        unpack >/dev/null 2>&1 || return 0
+        files=("$root/$program")
+        # A start script says nothing about libraries, the programs next to it do.
+        is_elf "${files[0]}" || mapfile -t files < <(programs "$root")
+    elif [[ ${copy,,} == *.appimage ]]; then
+        chmod u+x "$copy"
+        clear_root
+        mkdir "$root" && (cd "$root" && timeout 120 "$copy" --appimage-extract >/dev/null 2>&1) || return 0
+        mapfile -t files < <(programs "$root")
+    else
+        files=("$copy")
+    fi
+    for file in ${files[@]+"${files[@]}"}; do
+        is_elf "$file" && LC_ALL=C ldd "$file" 2>/dev/null | awk '/not found/ && $1 ~ /\.so/ {print $1}'
     done | sort -u | while IFS= read -r library; do
         # Many packages bring libraries of their own.
-        [[ -n $(find "$root" -name "$library" -print -quit) ]] || library_package "$library"
+        [[ -d $root && -n $(find "$root" -name "$library" -print -quit) ]] || library_package "$library"
     done | sort -u | while IFS= read -r library; do
         is_installed "$library" || say "$library"
     done | tr '\n' ' '
 }
 
+# Packages for the options of the run, and what a .deb itself asks for.
 needs() {
-    [[ -z $command && ${app,,} == *.deb ]] || return 0
-    local source=$app
-    [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
-    missing_depends "$source" | tr '\n' ' '
+    local emulator package
+    packages=()
+    if [[ -n $picture ]]; then need_tool xwininfo x11-utils; need_tool import imagemagick; fi
+    [[ -n $language && $language != C* && $(manager) == apt ]] && packages+=(locales)
+    if [[ -z $command ]]; then
+        emulator=$(emulator_for "$(local_path "$app")")
+        [[ -z $emulator ]] || need_tool "$emulator" qemu-user-static
+        [[ ${app,,} != *.deb || $(manager) != apt ]] || mapfile -t -O "${#packages[@]}" packages < <(missing_depends "$(local_path "$app")")
+    fi
+    for package in ${packages[@]+"${packages[@]}"}; do is_installed "$package" || say "$package"; done | tr '\n' ' '
 }

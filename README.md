@@ -56,6 +56,8 @@ Drop a file or a folder on `command\Start.cmd`, open it and choose, or use a ter
 
 Relative paths start at your current folder. If a folder has several packages, Testbench shows them with the newest first.
 
+Something does not start? `.\command\Start.cmd -Check` looks at WSL, windows, network and usbipd and says what to fix. All options: `-Help` or [OPTIONS.md](docs/OPTIONS.md).
+
 ## 📦 File formats
 
 | File | What happens |
@@ -112,7 +114,7 @@ One press of a Hall effect keyboard, read inside WSL by [HallJoy](https://github
 
 ## 🧩 Settings for your project
 
-Put `testbench.json` in the project folder and run `.\command\Start.cmd ..\my-project`. Paths in it start at that folder, and `*` picks the newest file. Testbench shows these settings and asks before it runs them.
+Put `testbench.json` in the project folder and run `.\command\Start.cmd ..\my-project`. Paths in it start at that folder, and `*` picks the newest file. Testbench shows these settings and asks before it runs them. All keys: [testbench.schema.json](app/profiles/testbench.schema.json).
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages. Name several files or add `-All` for a folder: a table at the end shows which of them passed. `result.json` in the folder of the run has the same facts for scripts.
+The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages. Name several files or add `-All` for a folder: a table at the end shows which of them passed. `result.json` in the folder of the run has the same facts for scripts. `-Picture` saves the window and compares it with the last run. Memory, processor time, network addresses and written files are recorded in every run.
+
+`-Inspect` looks into a package without starting it: menu entry, icon, licence, rights, needed libraries and distributions. `-InstallTest` installs and removes it in a throw-away copy of your Linux and shows what is left.
 
 ## 🔒 What it changes on your computer
 
@@ -164,7 +168,7 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 - 🌐 If Linux has no internet access, for example because of a firewall or a VPN, Testbench offers to download the missing packages through Windows.
 - 🧹 Results and copies of packages stay until you delete them: `command\Clean.cmd` shows their size and asks first.
 - 🔏 Logs can contain private data. Read them before you share them.
-- 🌍 Messages are in English and Russian.
+- 🌍 Messages are in the eight languages of this text.
 
 ## 🛠️ Technologies
 
@@ -186,7 +190,7 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 | [app/linux](app/linux) | the Linux part: unpacking, access, logs |
 | [app/profiles](app/profiles) | settings of applications |
 | [docs](docs) | this text in other languages, pictures |
-| [tools](tools) | packing and 41 checks |
+| [tools](tools) | packing and 76 checks |
 | `build` | results of runs and the ZIP, not in Git |
 | [Makefile](Makefile) | short names for the commands: `make help` |
 

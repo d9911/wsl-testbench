@@ -56,6 +56,8 @@ winget install --exact dorssel.usbipd-win
 
 相对路径从当前文件夹开始。如果文件夹中有多个软件包，Testbench 会列出它们，最新的排在最前。
 
+有东西无法启动？`.\command\Start.cmd -Check` 会检查 WSL、窗口、网络和 usbipd，并说明如何修复。全部选项：`-Help` 或 [OPTIONS.md](OPTIONS.md)（英文）。
+
 ## 📦 文件格式
 
 | 文件 | 处理方式 |
@@ -112,7 +114,7 @@ flowchart LR
 
 ## 🧩 为你的项目添加设置
 
-把 `testbench.json` 放进项目文件夹，然后运行 `.\command\Start.cmd ..\my-project`。其中的路径从该文件夹开始，`*` 会选择最新的文件。Testbench 会先显示这些设置，经你同意后才使用。
+把 `testbench.json` 放进项目文件夹，然后运行 `.\command\Start.cmd ..\my-project`。其中的路径从该文件夹开始，`*` 会选择最新的文件。Testbench 会先显示这些设置，经你同意后才使用。全部键：[testbench.schema.json](../app/profiles/testbench.schema.json)。
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-成功时退出代码为 0，失败时为 1。`-Yes` 会同意所有问题，包括更改 WSL 设置和安装软件包。可以指定多个文件，或对文件夹加上 `-All`：最后的表格会显示哪些通过。运行文件夹中的 `result.json` 为脚本提供相同的信息。
+成功时退出代码为 0，失败时为 1。`-Yes` 会同意所有问题，包括更改 WSL 设置和安装软件包。可以指定多个文件，或对文件夹加上 `-All`：最后的表格会显示哪些通过。运行文件夹中的 `result.json` 为脚本提供相同的信息。`-Picture` 保存窗口图片并与上次运行比较。每次运行都会记录内存、处理器时间、网络地址和写入的文件。
+
+`-Inspect` 不启动程序就检查软件包：菜单项、图标、许可证、权限、所需的库和发行版。`-InstallTest` 在你的 Linux 的一次性副本中安装并卸载它，然后显示残留的文件。
 
 ## 🔒 会对电脑做哪些更改
 
@@ -164,7 +168,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🌐 如果 Linux 无法访问互联网（例如被防火墙或 VPN 阻止），Testbench 会询问是否通过 Windows 下载缺少的软件包。
 - 🧹 结果和软件包副本会一直保留，直到你删除：`command\Clean.cmd` 会显示占用空间并先询问。
 - 🔏 日志可能包含隐私数据，分享前请先查看。
-- 🌍 程序消息提供英语和俄语。
+- 🌍 提示信息有本文的八种语言。
 
 ## 🛠️ 技术
 
@@ -186,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 部分：解包、访问权限、日志 |
 | [app/profiles](../app/profiles) | 应用设置 |
 | [docs](../docs) | 本文的其他语言版本和图片 |
-| [tools](../tools) | 打包和 41 项检查 |
+| [tools](../tools) | 打包和 76 项检查 |
 | `build` | 运行结果和 ZIP，不进入 Git |
 | [Makefile](../Makefile) | 命令的简短名称：`make help` |
 

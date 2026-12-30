@@ -56,6 +56,8 @@ Déposez un fichier ou un dossier sur `command\Start.cmd`, ouvrez-le et choisiss
 
 Les chemins relatifs partent du dossier courant. Si un dossier contient plusieurs paquets, Testbench les affiche en commençant par le plus récent.
 
+Quelque chose ne démarre pas ? `.\command\Start.cmd -Check` examine WSL, les fenêtres, le réseau et usbipd et dit quoi corriger. Toutes les options : `-Help` ou [OPTIONS.md](OPTIONS.md) (en anglais).
+
 ## 📦 Formats de fichiers
 
 | Fichier | Ce qui se passe |
@@ -112,7 +114,7 @@ Une frappe sur un clavier à effet Hall, lue dans WSL par [HallJoy](https://gith
 
 ## 🧩 Réglages pour votre projet
 
-Placez `testbench.json` dans le dossier du projet et lancez `.\command\Start.cmd ..\my-project`. Ses chemins partent de ce dossier et `*` choisit le fichier le plus récent. Testbench affiche ces réglages et demande votre accord avant de les utiliser.
+Placez `testbench.json` dans le dossier du projet et lancez `.\command\Start.cmd ..\my-project`. Ses chemins partent de ce dossier et `*` choisit le fichier le plus récent. Testbench affiche ces réglages et demande votre accord avant de les utiliser. Toutes les clés : [testbench.schema.json](../app/profiles/testbench.schema.json).
 
 ```json
 {
@@ -147,7 +149,9 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte toutes les questions, y compris les changements des réglages WSL et l’installation de paquets. Indiquez plusieurs fichiers ou ajoutez `-All` pour un dossier : un tableau final montre lesquels ont réussi. `result.json`, dans le dossier de l’exécution, contient les mêmes données pour les scripts.
+Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte toutes les questions, y compris les changements des réglages WSL et l’installation de paquets. Indiquez plusieurs fichiers ou ajoutez `-All` pour un dossier : un tableau final montre lesquels ont réussi. `result.json`, dans le dossier de l’exécution, contient les mêmes données pour les scripts. `-Picture` enregistre la fenêtre et la compare à la dernière exécution. La mémoire, le temps processeur, les adresses réseau et les fichiers écrits sont notés à chaque exécution.
+
+`-Inspect` examine un paquet sans le lancer : entrée de menu, icône, licence, droits, bibliothèques et distributions nécessaires. `-InstallTest` l’installe et le supprime dans une copie jetable de votre Linux et montre ce qui reste.
 
 ## 🔒 Ce qui change sur votre ordinateur
 
@@ -164,7 +168,7 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 - 🌐 Si Linux n’a pas accès à Internet, par exemple à cause d’un pare-feu ou d’un VPN, Testbench propose de télécharger les paquets manquants par Windows.
 - 🧹 Les résultats et les copies des paquets restent jusqu’à ce que vous les supprimiez : `command\Clean.cmd` affiche leur taille et demande avant.
 - 🔏 Les journaux peuvent contenir des données privées. Relisez-les avant de les partager.
-- 🌍 Les messages sont en anglais et en russe.
+- 🌍 Les messages existent dans les huit langues de ce texte.
 
 ## 🛠️ Technologies
 
@@ -186,7 +190,7 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 | [app/linux](../app/linux) | la partie Linux : décompression, accès, journaux |
 | [app/profiles](../app/profiles) | réglages des applications |
 | [docs](../docs) | ce texte dans d’autres langues, images |
-| [tools](../tools) | empaquetage et 41 vérifications |
+| [tools](../tools) | empaquetage et 76 vérifications |
 | `build` | résultats des lancements et ZIP, hors de Git |
 | [Makefile](../Makefile) | noms courts des commandes : `make help` |
 
