@@ -1,106 +1,191 @@
+<div align="center">
+
+<img src="docs/img/icon.svg" width="120" alt="">
+
 # WSL Testbench
 
-**English** · [Русский](README.ru.md)
+**Run any Linux application on Windows and give it a real USB device**
 
-Run a Linux application on Windows and give it a real USB device. One double-click starts
-the application in WSL, attaches the device, opens the permissions it needs and saves the
-logs. Close the window and the device returns to Windows.
+🌐 **English** · [Español](docs/README.es.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [简体中文](docs/README.zh.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Русский](docs/README.ru.md)
 
-It is meant for developers who ship a Linux build from a Windows computer and want to see
-it work before a user does. It grew out of testing a Hall effect keyboard with a Linux
-gamepad mapper.
+<img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-## What you need
+<img src="docs/img/demo.gif" width="760" alt="A .deb starts from PowerShell, its window opens, and the USB device returns to Windows">
 
-- Windows 11 with WSL 2: `wsl --install`
-- For USB devices: `winget install --exact dorssel.usbipd-win`
+</div>
 
-## Start
+You build for Linux on a Windows computer and want to see the result work before a user does. Drop the file on `Start.cmd`: Testbench opens it in WSL, connects the USB device you choose, saves the logs and says `PASS` or `FAIL`.
 
-Drop a Linux file on `Start.cmd`, or open `Start.cmd` and choose. From a terminal:
+## ✨ What it can do
+
+<table>
+<tr>
+<td width="33%" valign="top"><h3>📦 Runs packages</h3>AppImage, DEB, RPM, Arch packages and archives start without being installed</td>
+<td width="33%" valign="top"><h3>🔌 Connects USB</h3>a keyboard, a board or a serial adapter goes to Linux and comes back when you close the window</td>
+<td width="33%" valign="top"><h3>🔑 Opens access</h3>only the chosen device becomes available to your Linux user, disks stay closed</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><h3>📁 Understands projects</h3>give it a file, a folder or a project with its own settings, by full or relative path</td>
+<td width="33%" valign="top"><h3>🧪 Tests by itself</h3><code>-Smoke 15</code> checks that the application survives 15 seconds and returns an exit code</td>
+<td width="33%" valign="top"><h3>📝 Keeps evidence</h3>output, logs and the result of every run are in their own folder</td>
+</tr>
+</table>
+
+## 🚀 Start
+
+You need Windows 11. The second command is only for USB devices:
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage
-.\Start.cmd C:\Downloads\Tool.AppImage -Usb 3151:5030
-.\Start.cmd -Command "glxgears" -NoUsb
+wsl --install
+winget install --exact dorssel.usbipd-win
 ```
+
+Drop a file or a folder on `Start.cmd`, open it and choose, or use a terminal:
+
+```powershell
+.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # full path
+.\Start.cmd ..\my-project                        # newest package in a folder
+.\Start.cmd ..\my-project\build\tool.deb        # relative path
+.\Start.cmd .\tool.rpm -Usb 3151:5030           # with a USB device
+.\Start.cmd -Command "glxgears" -NoUsb          # a command inside WSL
+```
+
+Relative paths start at your current folder. If a folder has several packages, Testbench shows them with the newest first.
+
+## 📦 File formats
 
 | File | What happens |
 | --- | --- |
-| `.AppImage`, program, script | Runs as is. An AppImage unpacks itself when FUSE is missing. |
-| `.tar.gz`, `.tar.xz`, `.zip` | Unpacks, then runs the program named in the `.desktop` file. |
-| `.deb` | Same. The package is unpacked, not installed. |
+| 📀 `.AppImage` | Runs as it is. If FUSE or libfuse2 is missing, it is unpacked first |
+| 🟣 `.deb` | Runs without installation. Testbench lists the packages it lacks and offers to install them |
+| 🎩 `.rpm` | Runs without installation, missing libraries are listed |
+| 🏔️ `.pkg.tar.zst` | Runs without installation, missing libraries are listed |
+| 🗜️ `.tar.gz` `.tar.xz` `.zip` | Unpacks and starts the program from the `.desktop` file, or the one named like the archive |
+| ⚙️ Program or script | Runs as it is |
 
-RPM and Arch packages are not supported yet.
+Snap and Flatpak need their own services and are not supported. If a package has several programs, choose one with `-Entry usr/bin/tool`.
 
-While a USB device is in Linux it does not work in Windows. If it is your only keyboard,
-close the application with the mouse. `ReturnUsb.cmd` returns all devices, and
-reconnecting the cable works too.
+## 📸 Real applications
 
-## Smoke test
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
+<td width="33%" valign="top"><img src="docs/img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
+<td width="33%" valign="top"><img src="docs/img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+</tr>
+</table>
 
-`-Smoke 15` passes if the application is still running after 15 seconds, then closes it.
-`-Yes` answers every question. The exit code is 0 for a pass and 1 for a failure, and
-`WSL_TESTBENCH_NO_PAUSE=1` skips the final key press.
+These packages were downloaded from Ubuntu and GitHub and started by Testbench without installation. The pictures were taken on Ubuntu 24.04 with a stand-in for `wsl.exe`.
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+  A["Linux file"] --> B["Copy to WSL"] --> C["Open access"] --> D["Run the app"] --> E["Logs and result"]
+  U["USB device"] -- "usbipd" --> C
+  D -. "returns after closing" .-> U
+  classDef file fill:#ffc145,stroke:#0d3b45,color:#0d3b45
+  classDef step fill:#0d3b45,stroke:#ffc145,color:#ffffff
+  classDef usb fill:#ff8a3d,stroke:#0d3b45,color:#0d3b45
+  classDef done fill:#17a673,stroke:#0d3b45,color:#ffffff
+  class A file
+  class B,C,D step
+  class U usb
+  class E done
+```
+
+A package is not installed. Its files are laid over `/usr`, `/opt` and `/etc` with OverlayFS, and only the tested program sees them there. A hidden helper waits for the window to close, so the USB device returns even if you close the console with the X button.
+
+## 📈 A real key press
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/img/press-dark.svg">
+<img src="docs/img/press-light.svg" width="760" alt="Key travel and stick position during 200 ms">
+</picture>
+
+🔵 ● how far the key is pressed 🟠 ■ how far the gamepad stick moves
+
+One press of a Hall effect keyboard, read inside WSL by [HallJoy](https://github.com/PashOK7/HallJoy), which turns keys into a gamepad. The points come from its log. In that session the virtual gamepad received 1,769 reports, none of them late, and a reading reached it in 335 µs at most. This is the time inside Linux: the way through USB and Windows is not included.
+
+## 🧩 Settings for your project
+
+Put `testbench.json` in the project folder and run `.\Start.cmd ..\my-project`. Paths in it start at that folder, and `*` picks the newest file. Testbench shows these settings and asks before it runs them.
+
+```json
+{
+  "app": "build/*.AppImage",
+  "report": ["--version"],
+  "usb": ["3151:5030"],
+  "access": ["/dev/uinput"],
+  "logs": ["~/.config/tool/*.log"]
+}
+```
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `app` | Linux file | `"build/*.AppImage"` |
+| `command` | command inside WSL instead of a file | `"glxgears"` |
+| `args` | arguments of the application | `["--debug"]` |
+| `entry` | program inside a package that has several | `"usr/bin/tool"` |
+| `report` | arguments of a short run before the start | `["--version"]` |
+| `usb` | USB devices to suggest, VID:PID | `["3151:5030"]` |
+| `access` | more device nodes to open | `["/dev/uinput"]` |
+| `modules` | kernel modules to load | `["uinput"]` |
+| `packages` | packages to install with apt | `["libgtk-3-0"]` |
+| `logs` | files to collect after the run | `["~/.config/tool/*.log"]` |
+
+Settings that belong only to your computer go to `apps\local\name.json` and start with `.\Start.cmd name`. That folder is not in Git. Full example: [apps/halljoy.json](apps/halljoy.json).
+
+## ✅ Automatic check
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd C:\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-`-Yes` also agrees to changes in the WSL settings, described below.
+The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages.
 
-## Profiles
+## 🔒 What it changes on your computer
 
-Save the settings of an application in `apps\local\name.json`, then run `.\Start.cmd name`.
-That folder stays out of Git. [apps/halljoy.json](apps/halljoy.json) is a full example.
+- **WSL settings, after a question.** `guiApplications=true` if Linux windows are off, `networkingMode=mirrored` if a firewall blocks usbipd. The old `.wslconfig` is kept next to the new one.
+- **Packages in your Linux, after a question,** when a DEB needs them. An unpacker such as `rpm2cpio` is installed without a question.
+- **USB sharing.** Windows asks for administrator rights once per device. To undo it: `usbipd unbind --busid <id>`.
 
-| Key | Meaning |
+## 💡 Good to know
+
+- ⌨️ While a USB device is in Linux, it does not work in Windows. If it is your only keyboard, close the application with the mouse. `ReturnUsb.cmd` or reconnecting the cable also brings it back.
+- 🛡️ This is not a sandbox. The application can read your Windows drives through `/mnt`, so run only files you trust.
+- 🖥️ WSL has no full desktop, tray or usual GPU drivers, and USB travels over a virtual network. Do not measure latency here.
+- 🔁 If the WSL screen itself restarts, Testbench says so and starts the application once more.
+- 🔏 Logs can contain private data. Read them before you share them.
+- 🌍 Messages are in English and Russian.
+
+## 🛠️ Technologies
+
+| Technology | What it does here | Where |
+| --- | --- | --- |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | menus, USB, WSL settings; works with the version built into Windows | [src/testbench.ps1](src/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | unpacks and starts the application, collects logs | [src/linux/testbench.sh](src/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | Linux with a real kernel and windows inside Windows | [src/testbench.ps1](src/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | gives a USB device from Windows to Linux | [src/testbench.ps1](src/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | shows package files to one program without installing them | [src/linux/testbench.sh](src/linux/testbench.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | settings of applications and projects | [apps/halljoy.json](apps/halljoy.json) |
+
+## 🗂️ Structure
+
+| Where | What it does here |
 | --- | --- |
-| `app` or `command` | Linux file, or a command inside WSL |
-| `args` | Arguments of the application |
-| `entry` | Program inside an archive, when it has several |
-| `report` | Arguments for a short run before the start, such as `["--version"]` |
-| `usb` | USB IDs to suggest, such as `["3151:5030"]` |
-| `access` | More device nodes to open, such as `["/dev/uinput"]` |
-| `modules` | Kernel modules to load |
-| `packages` | Debian or Ubuntu packages to install in WSL |
-| `logs` | Files to copy after the run, such as `["~/.config/tool/*.log"]` |
+| [Start.cmd](Start.cmd) | start here, or drop a file on it |
+| [ReturnUsb.cmd](ReturnUsb.cmd) | brings all USB devices back |
+| [src/testbench.ps1](src/testbench.ps1) | the Windows part |
+| [src/cleanup.ps1](src/cleanup.ps1) | returns the device when the window is closed |
+| [src/linux/testbench.sh](src/linux/testbench.sh) | the Linux part |
+| [src/lang](src/lang) | messages in English and Russian |
+| [apps](apps) | examples of settings |
+| [tests/run.sh](tests/run.sh) | 30 checks |
 
-## Results
+`tests/run.sh` runs on Linux with stand-ins for `wsl.exe` and `usbipd`. It needs PowerShell 7, Python 3 and `dpkg-deb`, no USB devices.
 
-Each run has a folder in `runs`: `result.txt`, `app.log`, `report.txt` and `logs`.
-Logs left from earlier runs are skipped. They can contain private data, so read them
-before you share them.
+## 👤 Author and licence
 
-If the WSL screen itself restarts, the application loses its window. Testbench says so,
-starts the application once more and keeps the WSL screen logs (`wsl-weston.log`).
-
-## What it changes
-
-- **Your WSL settings, only after a question.** `guiApplications=true` if Linux windows are
-  off. `networkingMode=mirrored` if a firewall keeps Linux from TCP port 3240, which
-  usbipd uses. The old `.wslconfig` is copied next to the new one.
-- **Access to the attached device.** Your Linux user owns its nodes until it is detached.
-  Disks are left alone.
-- **USB sharing.** Windows asks for administrator rights once per device. Undo it with
-  `usbipd unbind --busid <id>`.
-
-This is not a sandbox. The application runs as your Linux user and can read your Windows
-drives through `/mnt`. Run only files you trust.
-
-## Limits
-
-- WSL is not a full desktop. There is no login session, system tray or real GPU driver
-  stack, and USB travels over a virtual network. Do not measure latency here.
-- Applications that read the keyboard from the terminal are not supported.
-- The kernel in WSL has fewer drivers than a normal distribution.
-
-## Tests
-
-`tests/run.sh` checks the scripts on Linux with stand-ins for `wsl.exe` and `usbipd`. It
-needs PowerShell 7, Python 3 and `dpkg-deb`, and no USB hardware.
-
-## License
-
-[MIT](LICENSE)
+Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](LICENSE).

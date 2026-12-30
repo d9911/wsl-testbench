@@ -1,8 +1,13 @@
 ﻿<#
 .SYNOPSIS
 Runs a Linux application in WSL from Windows, optionally with a real USB device.
+.DESCRIPTION
+The application is a file, a folder, a testbench.json of a project, or the name
+of a profile from the apps folder. Relative paths start at the current folder.
 .EXAMPLE
 .\Start.cmd C:\Downloads\Tool-x86_64.AppImage
+.EXAMPLE
+.\Start.cmd ..\my-project
 .EXAMPLE
 .\Start.cmd halljoy -Usb 3151:5030
 .EXAMPLE
@@ -10,9 +15,10 @@ Runs a Linux application in WSL from Windows, optionally with a real USB device.
 #>
 [CmdletBinding()]
 param(
-    # Path to a Linux file, or the name of a profile from the apps folder.
     [Parameter(Position = 0)][string]$App,
     [string]$Command,
+    [string]$Entry,
+    [string[]]$Packages,
     [string]$Usb,
     [switch]$NoUsb,
     [int]$Smoke = 0,
@@ -98,6 +104,10 @@ function Get-Profiles {
 function Read-Profile([string]$Name) {
     $file = Get-Profiles | Where-Object { $_.BaseName -eq $Name } | Select-Object -First 1
     if (-not $file) { throw ($T.NoProfile -f $Name) }
+    Read-ProfileFile $file
+}
+
+function Read-ProfileFile([IO.FileInfo]$File) {
     $data = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json
     $known = 'name', 'app', 'command', 'entry', 'args', 'report', 'usb', 'access', 'modules', 'packages', 'logs'
     $result = @{}
@@ -105,8 +115,67 @@ function Read-Profile([string]$Name) {
         if ($property.Name -notin $known) { throw ($T.UnknownKey -f $property.Name, $file.Name, ($known -join ', ')) }
         $result[$property.Name] = $property.Value
     }
-    if (-not $result.ContainsKey('name')) { $result['name'] = $file.BaseName }
+    if (-not $result.ContainsKey('name')) {
+        $result['name'] = if ($file.Name -eq 'testbench.json') { $file.Directory.Name } else { $file.BaseName }
+    }
+    if ($result['app']) {
+        # Relative to the profile. A pattern such as build/*.AppImage means the newest match.
+        $path = [IO.Path]::Combine($file.DirectoryName, $result['app'].Replace('\', [IO.Path]::DirectorySeparatorChar))
+        $match = if (Test-Path -LiteralPath $path) { $path } else {
+            Get-ChildItem -Path $path -File -ErrorAction SilentlyContinue |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+        }
+        if (-not $match) { throw ($T.NoFile -f $path) }
+        $result['app'] = $match
+    }
     $result
+}
+
+# A project brings its own testbench.json. It may come from someone else, so show it first.
+function Read-Project([IO.FileInfo]$File) {
+    $job = Read-ProfileFile $File
+    Write-Host ($T.ProjectFile -f $File.FullName) -ForegroundColor Cyan
+    foreach ($key in 'app', 'command', 'args', 'packages', 'modules', 'access') {
+        if ($job[$key]) { Write-Host "  ${key}: $(@($job[$key]) -join ' ')" }
+    }
+    if (-not (Confirm-Step $T.RunProject)) { throw $T.Cancelled }
+    $job
+}
+
+function Select-FileIn([string]$Folder) {
+    $files = @(Get-ChildItem -LiteralPath $Folder -Recurse -Depth 3 -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '\.(AppImage|deb|rpm|tgz|tar\.\w+)$' -and $_.FullName -notmatch '[\\/](node_modules|\.git)[\\/]' } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 20)
+    if (-not $files) { throw ($T.EmptyFolder -f $Folder) }
+    if ($files.Count -eq 1) { return $files[0].FullName }
+    if ($Yes) { throw ($T.ManyFiles -f $files.Count, $Folder) }
+    for ($i = 0; $i -lt $files.Count; $i++) {
+        Write-Host ('{0,3}  {1:yyyy-MM-dd HH:mm}  {2}' -f ($i + 1), $files[$i].LastWriteTime, $files[$i].FullName.Substring($Folder.Length).TrimStart('\', '/'))
+    }
+    $answer = (Read-Host $T.ChooseFile).Trim()
+    if (-not $answer) { $answer = '1' }
+    if ($answer -notmatch '^\d+$' -or [int]$answer -lt 1 -or [int]$answer -gt $files.Count) { throw $T.NothingChosen }
+    $files[[int]$answer - 1].FullName
+}
+
+# Turns what the user typed or dropped into a job.
+function Resolve-App([string]$Text) {
+    foreach ($base in (Get-Location).ProviderPath, $root) {
+        $path = [IO.Path]::Combine($base, $Text)
+        if (Test-Path -LiteralPath $path -PathType Container) {
+            $path = (Resolve-Path -LiteralPath $path).ProviderPath
+            $project = Join-Path $path 'testbench.json'
+            if (Test-Path -LiteralPath $project) { return Read-Project (Get-Item -LiteralPath $project) }
+            return @{ app = (Select-FileIn $path) }
+        }
+        if (Test-Path -LiteralPath $path -PathType Leaf) {
+            $file = Get-Item -LiteralPath $path
+            if ($file.Extension -eq '.json') { return Read-Project $file }
+            return @{ app = $file.FullName }
+        }
+    }
+    if ($Text -match '^[\w.-]+$') { return Read-Profile $Text }
+    throw ($T.NoFile -f $Text)
 }
 
 function ConvertTo-Shell([string]$Text) { "'" + $Text.Replace("'", "'\''") + "'" }
@@ -132,7 +201,7 @@ function Select-App {
         return Read-Profile $profiles[[int]$answer - 1].BaseName
     }
     if (-not $answer) { throw $T.NothingChosen }
-    @{ app = $answer }
+    Resolve-App $answer
 }
 
 function Select-Usb([string[]]$Wanted) {
@@ -166,16 +235,12 @@ try {
     if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { throw $T.NoWsl }
     $job = if ($Command) { @{} }
         elseif (-not $App) { Select-App }
-        elseif (Test-Path -LiteralPath $App -PathType Leaf) { @{ app = $App } }
-        elseif ($App -match '^[\w.-]+$') { Read-Profile $App }
-        else { throw ($T.NoFile -f $App) }
+        else { Resolve-App $App.Trim('"') }
     if ($Command) { $job['command'] = $Command }
-    if ($job['app'] -and -not $job['command']) {
-        if (-not (Test-Path -LiteralPath $job['app'] -PathType Leaf)) { throw ($T.NoFile -f $job['app']) }
-        $job['app'] = (Resolve-Path -LiteralPath $job['app']).ProviderPath
-    }
+    if ($Entry) { $job['entry'] = $Entry }
+    if ($Packages) { $job['packages'] = @($job['packages']) + ($Packages -split '[,\s]+' | Where-Object { $_ }) }
     if (-not $job['app'] -and -not $job['command']) { throw $T.NothingChosen }
-    if (-not $job['name']) { $job['name'] = if ($job['app']) { [IO.Path]::GetFileNameWithoutExtension($job['app']) } else { 'command' } }
+    if (-not $job['name']) { $job['name'] = if ($job['app']) { [IO.Path]::GetFileName($job['app']) -replace '(\.pkg)?(\.tar)?\.[A-Za-z0-9]+$' } else { 'command' } }
     # The name becomes a folder name in Windows and in Linux.
     $job['name'] = ($job['name'] -replace '[^A-Za-z0-9._-]', '-').Trim('.', '-')
     if (-not $job['name']) { $job['name'] = 'app' }
@@ -211,6 +276,14 @@ try {
             $keeper = Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
             Start-Sleep -Seconds 2
             if ("$(Invoke-Linux @('bash', $script, 'port'))".Trim() -ne 'open') { throw $T.PortClosed }
+        }
+    }
+    $needs = "$(Invoke-Linux @('bash', $script, 'needs', "$run/job.sh"))".Trim()
+    if ($needs) {
+        Write-Host ($T.NeedPackages -f $needs) -ForegroundColor Yellow
+        if (Confirm-Step $T.InstallPackages) {
+            $job['packages'] = @($job['packages']) + ($needs -split '\s+')
+            Write-Job $job (Join-Path $folder 'job.sh')
         }
     }
     # WSL lets its Windows owner in as root, so no Linux password is needed.

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Linux half of WSL Testbench. testbench.ps1 writes the job file and calls:
 #   prepare JOB        (root) install listed packages, load kernel modules
+#   needs JOB          print the packages that a .deb asks for and Linux lacks
 #   port               print the state of the usbipd port as seen from Linux
 #   grant JOB USER     (root) give USER the attached device and listed nodes
 #   run JOB            start the application, collect logs, write result.txt
@@ -18,8 +19,20 @@ load_job() {
     folder=${XDG_CACHE_HOME:-$HOME/.cache}/wsl-testbench/$name
 }
 
+# Tools that unpack the chosen file and are not part of a small distribution.
+unpackers() {
+    local tool
+    case ${app,,} in
+        *.rpm) for tool in rpm2cpio cpio; do command -v "$tool" >/dev/null || packages+=("$tool"); done ;;
+        *.zip) command -v unzip >/dev/null || packages+=(unzip) ;;
+        *.zst) command -v zstd >/dev/null || packages+=(zstd) ;;
+        *.xz | *.txz) command -v xz >/dev/null || packages+=(xz-utils) ;;
+    esac
+}
+
 prepare() {
     local module package missing=()
+    [[ -n $command ]] || unpackers
     for package in ${packages[@]+"${packages[@]}"}; do
         [[ $package =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { say "Bad package name: $package"; return 1; }
         dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed' || missing+=("$package")
@@ -105,58 +118,127 @@ check_elf() {
     return 0
 }
 
-# The program inside an archive: the one from the .desktop file, or the only executable.
+# The program inside a package: "entry", the one from the .desktop file, the one
+# named like the file, or the only executable. Prints a path relative to the root.
 find_entry() {
-    local root=$1 desktop program found=() file
+    local root=$1 file program best='' found=()
     if [[ -n $entry ]]; then
-        [[ $entry != *..* && -f $root/$entry ]] && { say "$root/$entry"; return; }
+        [[ $entry != *..* && -f $root/${entry#/} ]] && { say "${entry#/}"; return; }
         return 1
     fi
-    desktop=$(find "$root" -name '*.desktop' -type f | sort | head -1)
-    if [[ -n $desktop ]]; then
-        program=$(sed -n 's/^Exec=//p' "$desktop" | head -1 | awk '{print $1}' | tr -d '"')
-        file=$(find "$root" -type f -name "${program##*/}" -perm -u+x | head -1)
-        [[ -n $program && -n $file ]] && { say "$file"; return; }
+    file=$(find "$root" -name '*.desktop' -type f -path '*applications*' | sort | head -1)
+    [[ -n $file ]] || file=$(find "$root" -name '*.desktop' -type f | sort | head -1)
+    if [[ -n $file ]]; then
+        program=$(sed -n 's/^Exec=//p' "$file" | head -1 | awk '{print $1}' | tr -d '"')
+        [[ $program == /* && -f $root$program ]] && { say "${program#/}"; return; }
+        file=$(find "$root" \( -type f -o -type l \) -name "${program##*/}" | sort | head -1)
+        [[ -n $program && -f $file ]] && { say "${file#"$root/"}"; return; }
     fi
-    while IFS= read -r file; do is_elf "$file" && found+=("$file"); done < <(find "$root" -type f -perm -u+x ! -name '*.so*')
-    ((${#found[@]} == 1)) && { say "${found[0]}"; return; }
+    while IFS= read -r file; do
+        is_elf "$file" || continue
+        found+=("$file")
+        program=${file##*/}
+        [[ ${2,,} == "${program,,}"* && ${#program} -gt ${#best} ]] && best=$program && entry=${file#"$root/"}
+    done < <(find "$root" -type f -perm -u+x ! -name '*.so*' | sort)
+    [[ -n $best ]] && { say "$entry"; return; }
+    ((${#found[@]} == 1)) && { say "${found[0]#"$root/"}"; return; }
     return 1
+}
+
+# Debian package names that a .deb asks for and this system does not have.
+missing_depends() {
+    local item
+    while read -r item; do
+        item=${item%%[ (:|]*}
+        [[ -z $item ]] || dpkg-query -W -f='${Status}' "$item" 2>/dev/null | grep -q 'install ok installed' || say "$item"
+    done < <(dpkg-deb -f "$1" Pre-Depends Depends 2>/dev/null | sed 's/^[A-Za-z-]*: //' | tr ',' '\n')
+}
+
+needs() {
+    [[ -z $command && ${app,,} == *.deb ]] || return 0
+    local source=$app
+    [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
+    missing_depends "$source" | tr '\n' ' '
+}
+
+# Starts a program with the package laid over the system folders. Only this program
+# sees them there: nothing is installed. Without such a view it gets search paths.
+start_unpacked() {
+    local root=$1 program=$2 path libs='' schemas=$1.schemas
+    local -a layers=() view
+    for path in usr opt etc; do [[ -d $root/$path && -d /$path ]] && layers+=("$path"); done
+    if [[ -d $root/usr/share/glib-2.0/schemas ]] && command -v glib-compile-schemas >/dev/null; then
+        mkdir -p "$schemas" && glib-compile-schemas --targetdir="$schemas" "$root/usr/share/glib-2.0/schemas" 2>/dev/null &&
+            export GSETTINGS_SCHEMA_DIR=$schemas
+    fi
+    # shellcheck disable=SC2016
+    view=(unshare --user --map-root-user --mount bash -c '
+        root=$1 uid=$2 gid=$3 layers=$4; shift 4
+        for path in $layers; do mount -t overlay overlay -o "lowerdir=$root/$path:/$path" "/$path" || exit 125; done
+        exec unshare --user --map-user="$uid" --map-group="$gid" -- "$@"' testbench "$root" "$(id -u)" "$(id -g)" "${layers[*]}")
+    if [[ $program =~ ^(usr|opt|etc)/ && $root != *[:,\\]* ]] && "${view[@]}" true 2>/dev/null; then
+        start=("${view[@]}" "/$program")
+        return
+    fi
+    for path in usr/lib usr/lib64 "usr/lib/$(uname -m)-linux-gnu" lib lib64; do
+        [[ -d $root/$path ]] && libs+=$root/$path:
+    done
+    export LD_LIBRARY_PATH=$libs${LD_LIBRARY_PATH:-}
+    export PATH=$root/usr/bin:$PATH
+    export XDG_DATA_DIRS=$root/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+    start=("$root/$program")
+}
+
+# FUSE lets an AppImage run as it is. Older ones also need libfuse2, which current
+# distributions no longer have.
+can_mount() {
+    [[ -r /dev/fuse && -w /dev/fuse ]] || return 1
+    command -v fusermount3 >/dev/null || command -v fusermount >/dev/null || return 1
+    ! head -c 1000000 "$1" | grep -qa 'libfuse\.so\.2' || PATH=$PATH:/sbin ldconfig -p | grep -q 'libfuse\.so\.2'
 }
 
 # Sets "start" to the command line. Files run from the Linux disk: it is faster
 # than a Windows drive and keeps the original untouched.
 stage() {
-    local source copy
+    local source copy program root=$folder/unpacked
     if [[ -n $command ]]; then start=(bash -c "$command"); return; fi
     source=$app
     [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
     [[ -f $source ]] || { say "File not found: $app"; return 1; }
     copy=$folder/${source##*/}
     cmp -s "$source" "$copy" || cp "$source" "$copy" || return 1
+    [[ -d $root ]] && chmod -R u+w "$root" && rm -rf "$root"
     case ${copy,,} in
-        *.tar | *.tar.* | *.tgz | *.txz | *.zip | *.deb)
-            rm -rf "$folder/unpacked"
-            mkdir "$folder/unpacked"
+        *.tar | *.tar.* | *.tgz | *.txz | *.zip | *.deb | *.rpm)
+            mkdir "$root"
             case ${copy,,} in
-                *.deb) dpkg-deb -x "$copy" "$folder/unpacked" ;;
-                *.zip) if command -v unzip >/dev/null; then unzip -q "$copy" -d "$folder/unpacked"
-                       else say 'Needs the "unzip" package.'; return 1; fi ;;
-                *) tar -xf "$copy" -C "$folder/unpacked" ;;
+                *.deb) dpkg-deb -x "$copy" "$root" ;;
+                *.rpm) (cd "$root" && rpm2cpio "$copy" | cpio -idm --quiet --no-absolute-filenames) ;;
+                *.zip) unzip -q "$copy" -d "$root" ;;
+                *) tar -xf "$copy" -C "$root" ;;
             esac || { say "Could not unpack ${copy##*/}"; return 1; }
-            copy=$(find_entry "$folder/unpacked") || {
-                say 'Several programs or none inside. Set "entry" in the profile to one of:'
-                find "$folder/unpacked" -type f -perm -u+x -printf '  %P\n' | head -20
+            program=$(find_entry "$root" "${copy##*/}") || {
+                say 'Several programs or none inside. Choose one with -Entry:'
+                find "$root" -type f -perm -u+x ! -name '*.so*' -printf '  %P\n' | sort | head -20
                 return 1
             }
+            chmod u+x "$root/$program"
+            check_elf "$root/$program" || return 1
+            start_unpacked "$root" "$program"
+            return
             ;;
-        *.rpm | *.exe | *.msi | *.dmg) say "This file type cannot run here: ${copy##*/}"; return 1 ;;
+        *.exe | *.msi | *.dmg | *.apk | *.flatpak | *.snap) say "This file type cannot run here: ${copy##*/}"; return 1 ;;
     esac
     chmod u+x "$copy" || return 1
     check_elf "$copy" || return 1
-    if [[ ${copy,,} == *.appimage ]] && { [[ ! -r /dev/fuse || ! -w /dev/fuse ]] || ! { command -v fusermount3 || command -v fusermount; } >/dev/null; }; then
-        export APPIMAGE_EXTRACT_AND_RUN=1
-    fi
     start=("$copy")
+    if [[ ${copy,,} == *.appimage ]] && ! can_mount "$copy"; then
+        say 'No FUSE for this AppImage, unpacking it.'
+        mkdir "$root" && (cd "$root" && "$copy" --appimage-extract >/dev/null 2>&1) && [[ -x $root/squashfs-root/AppRun ]] ||
+            { say 'Could not unpack this AppImage.'; return 1; }
+        export APPIMAGE=$copy APPDIR=$root/squashfs-root
+        start=("$root/squashfs-root/AppRun")
+    fi
 }
 
 # A minimal WSL distribution cannot open files or links, so Windows does it.
@@ -294,6 +376,7 @@ stop() {
 case ${1:-} in
     prepare) load_job "$2"; prepare ;;
     port) port ;;
+    needs) load_job "$2"; needs ;;
     nodes) usb_nodes "$2" ;;
     grant) load_job "$2"; grant "$3" ;;
     run) load_job "$2"; run ;;

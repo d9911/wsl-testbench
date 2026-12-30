@@ -100,7 +100,37 @@ printf 'Package: x\nVersion: 1\nArchitecture: all\nMaintainer: x\nDescription: x
 dpkg-deb -b "$work/pack" "$work/files/x.deb" >/dev/null; tar -czf "$work/files/x.tar.gz" -C "$work/pack" usr
 bench "$work/files/x.deb" -NoUsb -Yes; check 'a .deb runs without installation' '((code == 0))'
 bench "$work/files/x.tar.gz" -NoUsb -Yes; check 'an archive runs the program of its .desktop file' '((code == 0))'
+mkdir -p "$work/project/build"; cp "$work/files/x.tar.gz" "$work/project/build/old-1.tar.gz"; cp "$app" "$work/project/build/new 2.sh"
+touch -d yesterday "$work/project/build/old-1.tar.gz"
+bench "$work/project" -NoUsb -Yes; check 'a folder with one Linux package runs it' '((code == 0)) && has "Starting old-1"'
+cp "$work/files/x.deb" "$work/project/build/"
+bench "$work/project" -NoUsb -Yes; check 'several packages in a folder are not guessed' '((code == 1)) && has "2 Linux files"'
+echo '{"app": "build/new*.sh", "args": ["from project"]}' >"$work/project/testbench.json"
+(cd "$work/files" && bench ../project -NoUsb -Yes; echo "$code" >"$work/code"); code=$(<"$work/code"); text=$(<"$work/text")
+check 'testbench.json works with relative paths and patterns' '((code == 0)) && has "hello from project" && has "Starting project"'
+(cd "$work/files" && bench ./x.deb -NoUsb -Yes; echo "$code" >"$work/code"); code=$(<"$work/code"); text=$(<"$work/text")
+check 'a relative file path starts at the current folder' '((code == 0))'
+if command -v rpm2cpio cpio rpmbuild >/dev/null; then
+    printf 'Name: x\nVersion: 1\nRelease: 1\nSummary: x\nLicense: MIT\nBuildArch: noarch\n%%description\nx\n%%install\ncp -r %s/pack/usr %%{buildroot}/\n%%files\n/usr/bin/*\n/usr/share/applications/x.desktop\n' "$work" >"$work/x.spec"
+    rpmbuild -bb --quiet --define "_topdir $work/rpm" --define '__os_install_post %{nil}' --define '_binaries_in_noarch_packages_terminate_build 0' --define 'debug_package %{nil}' "$work/x.spec" >/dev/null 2>&1
+    bench "$work"/rpm/RPMS/noarch/x-1-1.noarch.rpm -NoUsb -Yes; check 'an .rpm runs without installation' '((code == 0))'
+fi
+if command -v zstd >/dev/null; then
+    tar --zstd -cf "$work/files/x.pkg.tar.zst" -C "$work/pack" usr
+    bench "$work/files/x.pkg.tar.zst" -NoUsb -Yes; check 'an Arch Linux package runs without installation' '((code == 0))'
+fi
+printf '#!/bin/sh\ncat /usr/share/wtb-test/data || cat "$(dirname "$0")/../share/wtb-test/data"\n' >"$work/pack/usr/bin/first"; mkdir -p "$work/pack/usr/share/wtb-test"; echo 'package data' >"$work/pack/usr/share/wtb-test/data"
+sed -i '/^Description/i Depends: libc6 (>= 2.1), wtb-missing-one | other, wtb-missing-two:any' "$work/pack/DEBIAN/control"
+dpkg-deb -b "$work/pack" "$work/files/data.deb" >/dev/null
+bench "$work/files/data.deb" -NoUsb -Yes
+check 'a .deb names the packages it lacks before asking to install them' 'has "wtb-missing-one wtb-missing-two" && ! has "libc6"'
+tar -czf "$work/files/data.tar.gz" -C "$work/pack" usr; bench "$work/files/data.tar.gz" -NoUsb -Yes
+check 'a package finds its data in /usr and the system stays clean' '((code == 0)) && has "package data" && [[ ! -e /usr/share/wtb-test ]]'
+cp /bin/true "$work/pack/usr/bin/first"
 rm "$work/pack/usr/share/applications/x.desktop"; tar -czf "$work/files/y.tar.gz" -C "$work/pack" usr
+cp "$work/files/y.tar.gz" "$work/files/second-1.0.tar.gz"
+bench "$work/files/second-1.0.tar.gz" -NoUsb -Yes; check 'the program named like the archive is chosen' '((code == 1)) && [[ $(result) == *exit=1* ]]'
+bench "$work/files/second-1.0.tar.gz" -Entry usr/bin/first -NoUsb -Yes; check '-Entry chooses another program' '((code == 0))'
 bench "$work/files/y.tar.gz" -NoUsb -Yes; check 'an ambiguous archive lists its programs' '((code == 1)) && has "usr/bin/second"'
 cp /bin/true "$work/files/arm"
 printf '\267' | dd of="$work/files/arm" bs=1 seek=18 conv=notrunc 2>/dev/null
