@@ -10,8 +10,8 @@ $files = @('README.md', 'LICENSE', 'command/Start.cmd', 'command/ReturnUsb.cmd')
 foreach ($folder in 'app', 'docs') {
     $files += Get-ChildItem -LiteralPath (Join-Path $root $folder) -Recurse -File |
         ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |
-        # Your own profiles stay on your computer.
-        Where-Object { $_ -notlike 'app/profiles/local/*' -and $_ -notlike '*/desktop.ini' }
+        # Your own profiles stay on your computer. Notes for developers stay on GitHub.
+        Where-Object { $_ -notlike 'app/profiles/local/*' -and $_ -notlike '*/desktop.ini' -and $_ -notin 'docs/CONTRIBUTING.md', 'docs/ROADMAP.md' }
 }
 foreach ($file in $files | Where-Object { $_ -like '*.sh' }) {
     if ([IO.File]::ReadAllText((Join-Path $root $file)).Contains("`r")) { throw "Bash cannot read Windows line endings: $file" }

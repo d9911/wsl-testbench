@@ -30,201 +30,11 @@ Set-StrictMode -Version 2
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Import-LocalizedData -BindingVariable T -BaseDirectory (Join-Path $PSScriptRoot 'lang') -FileName 'Strings.psd1'
+foreach ($part in 'wsl', 'usb', 'job') { . (Join-Path $PSScriptRoot "$part.ps1") }
 
 function Confirm-Step([string]$Question) {
     if ($Yes) { return $true }
     (Read-Host "$Question (y/n)").Trim() -in 'y', 'yes', 'д', 'да'
-}
-
-function Invoke-Linux([string[]]$Arguments, [switch]$AsRoot) {
-    $target = @(if ($Distro) { '-d', $Distro }) + @(if ($AsRoot) { '-u', 'root' })
-    & wsl.exe @target --cd $root -- @Arguments
-}
-
-function Get-UsbDevices {
-    $state = (& usbipd state) -join "`n" | ConvertFrom-Json
-    foreach ($device in $state.Devices) {
-        if (-not $device.BusId) { continue }
-        $id = if ($device.InstanceId -match 'VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') { "$($Matches[1]):$($Matches[2])".ToLower() } else { '' }
-        [pscustomobject]@{ BusId = $device.BusId; Id = $id; Name = $device.Description
-            Shared = [bool]$device.PersistedGuid; Attached = [bool]$device.ClientIPAddress }
-    }
-}
-
-# Reads one [wsl2] option of .wslconfig. Returns '' when it is not set.
-function Get-WslOption([string]$Name) {
-    $file = Join-Path $env:USERPROFILE '.wslconfig'
-    if (-not (Test-Path -LiteralPath $file)) { return '' }
-    $section = ''
-    $value = ''
-    foreach ($line in [IO.File]::ReadAllLines($file)) {
-        if ($line -match '^\s*\[(.+?)\]') { $section = $Matches[1] }
-        elseif ($section -eq 'wsl2' -and $line -match '^\s*(\w+)\s*=\s*(.*?)\s*$' -and $Matches[1] -eq $Name) { $value = $Matches[2] }
-    }
-    $value
-}
-
-# Changes one [wsl2] option after a question. Keeps every other line and a copy of the file.
-function Set-WslOption([string]$Name, [string]$Value, [string]$Reason) {
-    Write-Host $Reason -ForegroundColor Yellow
-    Write-Host "  .wslconfig: $Name=$Value"
-    if (-not (Confirm-Step $T.ChangeWsl)) { throw $T.WslUnchanged }
-    $file = Join-Path $env:USERPROFILE '.wslconfig'
-    $lines = New-Object Collections.Generic.List[string]
-    if (Test-Path -LiteralPath $file) {
-        Copy-Item -LiteralPath $file "$file.$(Get-Date -Format 'yyyyMMdd-HHmmssfff').bak"
-        $section = ''
-        foreach ($line in [IO.File]::ReadAllLines($file)) {
-            if ($line -match '^\s*\[(.+?)\]') { $section = $Matches[1] }
-            elseif ($section -eq 'wsl2' -and $line -match '^\s*(\w+)\s*=' -and $Matches[1] -eq $Name) { continue }
-            $lines.Add($line)
-        }
-    }
-    $place = $lines.FindIndex([Predicate[string]] { param($line) $line -match '^\s*\[wsl2\]' })
-    if ($place -lt 0) { $lines.Insert(0, '[wsl2]'); $place = 0 }
-    $lines.Insert($place + 1, "$Name=$Value")
-    [IO.File]::WriteAllLines($file, $lines.ToArray())
-    & wsl.exe --shutdown
-    Start-Sleep -Seconds 2
-}
-
-# Profiles: app\profiles\*.json are examples, app\profiles\local\*.json are yours and stay out of Git.
-function Get-Profiles {
-    $seen = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    foreach ($folder in 'app\profiles\local', 'app\profiles') {
-        $path = Join-Path $root $folder.Replace('\', [IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $path)) { continue }
-        foreach ($file in Get-ChildItem -LiteralPath $path -Filter '*.json' -File | Sort-Object Name) {
-            # Your profile replaces an example with the same name.
-            if ($seen.Add($file.BaseName)) { $file }
-        }
-    }
-}
-
-function Read-Profile([string]$Name) {
-    $file = Get-Profiles | Where-Object { $_.BaseName -eq $Name } | Select-Object -First 1
-    if (-not $file) { throw ($T.NoProfile -f $Name) }
-    Read-ProfileFile $file
-}
-
-function Read-ProfileFile([IO.FileInfo]$File) {
-    $data = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json
-    $known = 'name', 'app', 'command', 'entry', 'args', 'report', 'usb', 'access', 'modules', 'packages', 'logs'
-    $result = @{}
-    foreach ($property in $data.PSObject.Properties) {
-        if ($property.Name -notin $known) { throw ($T.UnknownKey -f $property.Name, $file.Name, ($known -join ', ')) }
-        $result[$property.Name] = $property.Value
-    }
-    if (-not $result.ContainsKey('name')) {
-        $result['name'] = if ($file.Name -eq 'testbench.json') { $file.Directory.Name } else { $file.BaseName }
-    }
-    if ($result['app']) {
-        # Relative to the profile. A pattern such as build/*.AppImage means the newest match.
-        $path = [IO.Path]::Combine($file.DirectoryName, $result['app'].Replace('\', [IO.Path]::DirectorySeparatorChar))
-        $match = if (Test-Path -LiteralPath $path) { $path } else {
-            Get-ChildItem -Path $path -File -ErrorAction SilentlyContinue |
-                Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-        }
-        if (-not $match) { throw ($T.NoFile -f $path) }
-        $result['app'] = $match
-    }
-    $result
-}
-
-# A project brings its own testbench.json. It may come from someone else, so show it first.
-function Read-Project([IO.FileInfo]$File) {
-    $job = Read-ProfileFile $File
-    Write-Host ($T.ProjectFile -f $File.FullName) -ForegroundColor Cyan
-    foreach ($key in 'app', 'command', 'args', 'packages', 'modules', 'access') {
-        if ($job[$key]) { Write-Host "  ${key}: $(@($job[$key]) -join ' ')" }
-    }
-    if (-not (Confirm-Step $T.RunProject)) { throw $T.Cancelled }
-    $job
-}
-
-function Select-FileIn([string]$Folder) {
-    $files = @(Get-ChildItem -LiteralPath $Folder -Recurse -Depth 3 -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '\.(AppImage|deb|rpm|tgz|tar\.\w+)$' -and $_.FullName -notmatch '[\\/](node_modules|\.git)[\\/]' } |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 20)
-    if (-not $files) { throw ($T.EmptyFolder -f $Folder) }
-    if ($files.Count -eq 1) { return $files[0].FullName }
-    if ($Yes) { throw ($T.ManyFiles -f $files.Count, $Folder) }
-    for ($i = 0; $i -lt $files.Count; $i++) {
-        Write-Host ('{0,3}  {1:yyyy-MM-dd HH:mm}  {2}' -f ($i + 1), $files[$i].LastWriteTime, $files[$i].FullName.Substring($Folder.Length).TrimStart('\', '/'))
-    }
-    $answer = (Read-Host $T.ChooseFile).Trim()
-    if (-not $answer) { $answer = '1' }
-    if ($answer -notmatch '^\d+$' -or [int]$answer -lt 1 -or [int]$answer -gt $files.Count) { throw $T.NothingChosen }
-    $files[[int]$answer - 1].FullName
-}
-
-# Turns what the user typed or dropped into a job.
-function Resolve-App([string]$Text) {
-    foreach ($base in (Get-Location).ProviderPath, $root) {
-        $path = [IO.Path]::Combine($base, $Text)
-        if (Test-Path -LiteralPath $path -PathType Container) {
-            $path = (Resolve-Path -LiteralPath $path).ProviderPath
-            $project = Join-Path $path 'testbench.json'
-            if (Test-Path -LiteralPath $project) { return Read-Project (Get-Item -LiteralPath $project) }
-            return @{ app = (Select-FileIn $path) }
-        }
-        if (Test-Path -LiteralPath $path -PathType Leaf) {
-            $file = Get-Item -LiteralPath $path
-            if ($file.Extension -eq '.json') { return Read-Project $file }
-            return @{ app = $file.FullName }
-        }
-    }
-    if ($Text -match '^[\w.-]+$') { return Read-Profile $Text }
-    throw ($T.NoFile -f $Text)
-}
-
-function ConvertTo-Shell([string]$Text) { "'" + $Text.Replace("'", "'\''") + "'" }
-
-function Write-Job([hashtable]$Job, [string]$Path) {
-    $lines = @('# Written by testbench.ps1. Read by app/linux/testbench.sh.')
-    foreach ($key in 'name', 'app', 'command', 'entry', 'usb', 'proxy', 'offline') {
-        $lines += "$key=" + (ConvertTo-Shell "$($Job[$key])")
-    }
-    foreach ($key in 'args', 'report', 'access', 'modules', 'packages', 'logs') {
-        $lines += "$key=(" + ((@($Job[$key]) | Where-Object { $null -ne $_ } | ForEach-Object { ConvertTo-Shell "$_" }) -join ' ') + ')'
-    }
-    $lines += "smoke=$Smoke"
-    [IO.File]::WriteAllText($Path, ($lines -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
-}
-
-function Select-App {
-    $profiles = @(Get-Profiles)
-    Write-Host $T.Title -ForegroundColor Cyan
-    for ($i = 0; $i -lt $profiles.Count; $i++) { Write-Host ('{0,3}  {1}' -f ($i + 1), $profiles[$i].BaseName) }
-    $answer = (Read-Host $T.ChooseApp).Trim().Trim('"')
-    if ($answer -match '^\d+$' -and [int]$answer -ge 1 -and [int]$answer -le $profiles.Count) {
-        return Read-Profile $profiles[[int]$answer - 1].BaseName
-    }
-    if (-not $answer) { throw $T.NothingChosen }
-    Resolve-App $answer
-}
-
-function Select-Usb([string[]]$Wanted) {
-    $devices = @(Get-UsbDevices)
-    $likely = @($devices | Where-Object { $_.Id -and $_.Id -in $Wanted })
-    if ($Yes) {
-        if ($likely.Count -ne 1) { throw ($T.UsbNotFound -f ($Wanted -join ', ')) }
-        return $likely[0]
-    }
-    Write-Host ''
-    foreach ($device in $devices) {
-        $mark = if ($likely -contains $device) { "   <- $($T.FromProfile)" } else { '' }
-        Write-Host ('{0,-6} {1,-10} {2}{3}' -f $device.BusId, $device.Id, $device.Name, $mark)
-    }
-    $default = if ($likely.Count -eq 1) { $likely[0].BusId } else { '' }
-    $question = if ($default) { $T.ChooseUsbDefault -f $default } else { $T.ChooseUsb }
-    $answer = (Read-Host $question).Trim()
-    if (-not $answer) { $answer = $default }
-    if (-not $answer -or $answer -eq '0') { return $null }
-    $chosen = $devices | Where-Object { $_.BusId -eq $answer } | Select-Object -First 1
-    if (-not $chosen) { throw ($T.UsbNotFound -f $answer) }
-    if (-not $chosen.Id) { throw ($T.UsbNoId -f $answer) }
-    $chosen
 }
 
 $attached = $null
@@ -266,15 +76,13 @@ try {
     Write-Job $job (Join-Path $folder 'job.sh')
     $script = 'app/linux/testbench.sh'
 
-    # WSL stops by itself when nothing runs in it, and a USB device then has nowhere to go.
-    $target = @(if ($Distro) { '-d', $Distro }) + '--exec', 'sleep', '86400'
-    $keeper = Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
+    $keeper = Start-Keeper
 
     if ($device) {
         if ("$(Invoke-Linux @('bash', $script, 'port'))".Trim() -ne 'open') {
             if ((Get-WslOption 'networkingMode') -eq 'mirrored') { throw $T.PortClosed }
             Set-WslOption 'networkingMode' 'mirrored' $T.NeedMirrored
-            $keeper = Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
+            $keeper = Start-Keeper
             Start-Sleep -Seconds 2
             if ("$(Invoke-Linux @('bash', $script, 'port'))".Trim() -ne 'open') { throw $T.PortClosed }
         }
@@ -293,7 +101,7 @@ try {
         if (Confirm-Step $T.UseWindows) {
             if ((Get-WslOption 'networkingMode') -ne 'mirrored') {
                 Set-WslOption 'networkingMode' 'mirrored' $T.NeedMirroredNet
-                $keeper = Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
+                $keeper = Start-Keeper
             }
             $portFile = Join-Path $folder 'port'
             $pass = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Owner {1} -PortFile "{2}" -Servers "{3}"' -f `

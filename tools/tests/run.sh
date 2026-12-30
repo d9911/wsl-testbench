@@ -11,7 +11,7 @@ mkdir "$work/app"
 cp -r "$root/app/windows" "$root/app/linux" "$work/app/"
 mkdir -p "$work/app/profiles/local" "$work/bin" "$work/home" "$work/files" "$work/sys/7-2/7-2:1.0"
 # Linux has no hidden windows and no administrator prompt.
-sed -i 's/ -WindowStyle Hidden//; s/ -Verb RunAs//' "$work/app/windows/testbench.ps1"
+sed -i 's/ -WindowStyle Hidden//; s/ -Verb RunAs//' "$work/app/windows/"*.ps1
 cat >"$work/bin/wsl.exe" <<'FAKE'
 #!/usr/bin/env bash
 echo "wsl $*" >>"$CALLS"
@@ -47,7 +47,8 @@ printf 'DEVNAME=hidraw0\n' >"$work/sys/7-2/7-2:1.0/hidraw0/uevent"
 printf 'DEVNAME=sda\n' >"$work/sys/7-2/7-2:1.0/sda/uevent"
 
 export PATH="$work/bin:$PATH" HOME="$work/home" USERPROFILE="$work/home" CALLS="$work/calls" SYS_USB="$work/sys"
-export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+# The checks compare English messages.
+export LC_ALL=C.UTF-8
 unset XDG_CACHE_HOME DISPLAY WAYLAND_DISPLAY no_proxy NO_PROXY http_proxy https_proxy
 failed=0
 bench() { rm -rf "$work/build"; : >"$CALLS"; "$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" "$@" >"$work/text" 2>&1; code=$?; text=$(<"$work/text"); }
