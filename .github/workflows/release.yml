@@ -1,0 +1,94 @@
+name: Release
+
+# Every push is checked. A new version in app/VERSION is also published once,
+# with the ZIP for users and the text from docs/CHANGELOG.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    name: Tests on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the tools for the tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cpio dpkg-dev rpm rpm2cpio shellcheck zstd
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Check the scripts
+        run: |
+          shellcheck -S warning app/linux/*.sh
+          sudo env "PATH=$PATH" sh command/Check.command
+
+  windows:
+    name: ZIP on Windows
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # "powershell" is the version built into Windows, the same that users have.
+      - name: Read every script with Windows PowerShell
+        shell: powershell
+        run: |
+          $failed = $false
+          foreach ($file in Get-ChildItem app, tools -Recurse -Include *.ps1, *.psd1) {
+              $errors = $null
+              $null = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+              foreach ($item in $errors) { Write-Host "$($file.Name): $item"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+      - name: Pack the ZIP and start it
+        shell: powershell
+        env:
+          WSL_TESTBENCH_NO_PAUSE: 1
+        run: |
+          .\command\Build.cmd
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Expand-Archive build\wsl-testbench.zip unpacked
+          $text = (& .\unpacked\wsl-testbench\command\Start.cmd no-such-profile -Yes) -join "`n"
+          Write-Host $text
+          # It must start, load its messages and report the missing profile.
+          if ($LASTEXITCODE -ne 1 -or $text -notmatch 'no-such-profile|WSL is missing') { exit 1 }
+          exit 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wsl-testbench
+          path: build/wsl-testbench.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [linux, windows]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: wsl-testbench
+          path: files
+      - name: Publish a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat app/VERSION)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Version $version is already published."
+            exit 0
+          fi
+          awk -v start="## $version" '$0 == start { found = 1; next } /^## / { found = 0 } found' docs/CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "Describe $version in docs/CHANGELOG.md"; exit 1; }
+          gh release create "v$version" files/wsl-testbench.zip --target "$GITHUB_SHA" --latest \
+            --title "WSL Testbench $version" --notes-file notes.md

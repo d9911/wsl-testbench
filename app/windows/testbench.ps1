@@ -3,15 +3,15 @@
 Runs a Linux application in WSL from Windows, optionally with a real USB device.
 .DESCRIPTION
 The application is a file, a folder, a testbench.json of a project, or the name
-of a profile from the apps folder. Relative paths start at the current folder.
+of a profile from app\profiles. Relative paths start at the current folder.
 .EXAMPLE
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage
 .EXAMPLE
-.\Start.cmd ..\my-project
+.\command\Start.cmd ..\my-project
 .EXAMPLE
-.\Start.cmd halljoy -Usb 3151:5030
+.\command\Start.cmd halljoy -Usb 3151:5030
 .EXAMPLE
-.\Start.cmd C:\Downloads\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd C:\Downloads\Tool.AppImage -NoUsb -Smoke 15 -Yes
 #>
 [CmdletBinding()]
 param(
@@ -28,7 +28,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Import-LocalizedData -BindingVariable T -BaseDirectory (Join-Path $PSScriptRoot 'lang') -FileName 'Strings.psd1'
 
 function Confirm-Step([string]$Question) {
@@ -88,10 +88,10 @@ function Set-WslOption([string]$Name, [string]$Value, [string]$Reason) {
     Start-Sleep -Seconds 2
 }
 
-# Profiles: apps\*.json are examples, apps\local\*.json are yours and stay out of Git.
+# Profiles: app\profiles\*.json are examples, app\profiles\local\*.json are yours and stay out of Git.
 function Get-Profiles {
     $seen = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    foreach ($folder in 'apps\local', 'apps') {
+    foreach ($folder in 'app\profiles\local', 'app\profiles') {
         $path = Join-Path $root $folder.Replace('\', [IO.Path]::DirectorySeparatorChar)
         if (-not (Test-Path -LiteralPath $path)) { continue }
         foreach ($file in Get-ChildItem -LiteralPath $path -Filter '*.json' -File | Sort-Object Name) {
@@ -181,8 +181,8 @@ function Resolve-App([string]$Text) {
 function ConvertTo-Shell([string]$Text) { "'" + $Text.Replace("'", "'\''") + "'" }
 
 function Write-Job([hashtable]$Job, [string]$Path) {
-    $lines = @('# Written by testbench.ps1. Read by src/linux/testbench.sh.')
-    foreach ($key in 'name', 'app', 'command', 'entry', 'usb') {
+    $lines = @('# Written by testbench.ps1. Read by app/linux/testbench.sh.')
+    foreach ($key in 'name', 'app', 'command', 'entry', 'usb', 'proxy', 'offline') {
         $lines += "$key=" + (ConvertTo-Shell "$($Job[$key])")
     }
     foreach ($key in 'args', 'report', 'access', 'modules', 'packages', 'logs') {
@@ -230,6 +230,7 @@ function Select-Usb([string[]]$Wanted) {
 $attached = $null
 $keeper = $null
 $guard = $null
+$loader = $null
 $code = 1
 try {
     if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { throw $T.NoWsl }
@@ -259,11 +260,11 @@ try {
     $user = "$(Invoke-Linux @('id', '-un'))".Trim()
     if ($LASTEXITCODE -ne 0 -or -not $user) { throw $T.LinuxFailed }
 
-    $run = 'runs/{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $job['name']
+    $run = 'build/runs/{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $job['name']
     $folder = Join-Path $root $run
     $null = New-Item -ItemType Directory -Path $folder -Force
     Write-Job $job (Join-Path $folder 'job.sh')
-    $script = 'src/linux/testbench.sh'
+    $script = 'app/linux/testbench.sh'
 
     # WSL stops by itself when nothing runs in it, and a USB device then has nowhere to go.
     $target = @(if ($Distro) { '-d', $Distro }) + '--exec', 'sleep', '86400'
@@ -286,9 +287,28 @@ try {
             Write-Job $job (Join-Path $folder 'job.sh')
         }
     }
+    $servers = "$(Invoke-Linux @('bash', $script, 'offline', "$run/job.sh"))".Trim()
+    if ($servers) {
+        Write-Host ($T.NoInternet -f $servers) -ForegroundColor Yellow
+        if (Confirm-Step $T.UseWindows) {
+            if ((Get-WslOption 'networkingMode') -ne 'mirrored') {
+                Set-WslOption 'networkingMode' 'mirrored' $T.NeedMirroredNet
+                $keeper = Start-Process -FilePath wsl.exe -ArgumentList $target -WindowStyle Hidden -PassThru
+            }
+            $portFile = Join-Path $folder 'port'
+            $pass = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Owner {1} -PortFile "{2}" -Servers "{3}"' -f `
+                (Join-Path $PSScriptRoot 'download.ps1'), $PID, $portFile, ($servers -replace '\s+', ',')
+            $loader = Start-Process -FilePath powershell.exe -ArgumentList $pass -WindowStyle Hidden -PassThru
+            for ($i = 0; $i -lt 100 -and -not ((Test-Path -LiteralPath $portFile) -and (Get-Item -LiteralPath $portFile).Length); $i++) { Start-Sleep -Milliseconds 200 }
+            if (-not (Test-Path -LiteralPath $portFile)) { throw $T.LoaderFailed }
+            $job['proxy'] = "http://127.0.0.1:$([IO.File]::ReadAllText($portFile))"
+        } else { $job['offline'] = '1' }
+        Write-Job $job (Join-Path $folder 'job.sh')
+    }
     # WSL lets its Windows owner in as root, so no Linux password is needed.
     Invoke-Linux @('bash', $script, 'prepare', "$run/job.sh") -AsRoot
     if ($LASTEXITCODE -ne 0) { throw $T.PrepareFailed }
+    if ($loader) { Stop-Process -Id $loader.Id -ErrorAction SilentlyContinue }
 
     if ($device) {
         Write-Host ''
@@ -325,7 +345,7 @@ try {
         & usbipd detach --busid $attached
         if ($LASTEXITCODE -eq 0) { Write-Host $T.UsbBack } else { Write-Host $T.UsbStuck -ForegroundColor Red }
     }
-    foreach ($process in $guard, $keeper) {
+    foreach ($process in $loader, $guard, $keeper) {
         if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -ErrorAction SilentlyContinue }
     }
 }

@@ -10,11 +10,11 @@
 
 <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-<img src="img/demo.gif" width="760" alt="从 PowerShell 启动 .deb，窗口打开，随后 USB 设备回到 Windows">
+<img src="img/demo.gif" width="760" alt="在 PowerShell 中打开含有五个软件包的文件夹，PiStream 从 .rpm 启动，随后 HallJoy 获得 USB 键盘并归还">
 
 </div>
 
-你在 Windows 电脑上构建 Linux 版本，想在用户之前确认它能运行。把文件拖到 `Start.cmd` 上：Testbench 会在 WSL 中打开它，连接你选择的 USB 设备，保存日志，并给出 `PASS` 或 `FAIL`。
+你在 Windows 电脑上构建 Linux 版本，想在用户之前确认它能运行。把文件拖到 `command\Start.cmd` 上：Testbench 会在 WSL 中打开它，连接你选择的 USB 设备，保存日志，并给出 `PASS` 或 `FAIL`。
 
 ## ✨ 功能
 
@@ -33,6 +33,8 @@
 
 ## 🚀 开始使用
 
+[**下载 ZIP**](https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.zip) 并解压。Testbench 本身无需安装。
+
 需要 Windows 11。第二条命令只用于 USB 设备：
 
 ```powershell
@@ -40,14 +42,14 @@ wsl --install
 winget install --exact dorssel.usbipd-win
 ```
 
-把文件或文件夹拖到 `Start.cmd` 上，或者打开它再选择，也可以使用终端：
+把文件或文件夹拖到 `command\Start.cmd` 上，或者打开它再选择，也可以使用终端：
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 完整路径
-.\Start.cmd ..\my-project                        # 文件夹中最新的软件包
-.\Start.cmd ..\my-project\build\tool.deb        # 相对路径
-.\Start.cmd .\tool.rpm -Usb 3151:5030           # 连接 USB 设备
-.\Start.cmd -Command "glxgears" -NoUsb          # WSL 中的命令
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 完整路径
+.\command\Start.cmd ..\my-project                        # 文件夹中最新的软件包
+.\command\Start.cmd ..\my-project\build\tool.deb        # 相对路径
+.\command\Start.cmd .\tool.rpm -Usb 3151:5030           # 连接 USB 设备
+.\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 中的命令
 ```
 
 相对路径从当前文件夹开始。如果文件夹中有多个软件包，Testbench 会列出它们，最新的排在最前。
@@ -69,13 +71,12 @@ Snap 和 Flatpak 依赖各自的服务，暂不支持。如果软件包里有多
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
-<td width="33%" valign="top"><img src="img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
-<td width="33%" valign="top"><img src="img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+<td width="50%" valign="top"><img src="img/pistream.png" alt="PiStream · .rpm"><br><b>PiStream · .rpm</b></td>
+<td width="50%" valign="top"><img src="img/keyscribe.png" alt="KeyScribe · .deb"><br><b>KeyScribe · .deb</b></td>
 </tr>
 </table>
 
-这些软件包下载自 Ubuntu 和 GitHub，由 Testbench 在未安装的情况下启动。截图在 Ubuntu 24.04 上拍摄，当时用替代程序模拟 `wsl.exe`。
+[PiStream](https://github.com/d9911/PiStream) 计算圆周率，[KeyScribe](https://github.com/d9911/KeyScribe) 用真实按键输入文本。Testbench 在未安装的情况下启动了 PiStream 的全部五个 Linux 软件包和 KeyScribe 的 DEB。截图在 Ubuntu 24.04 上拍摄，当时用替代程序模拟 `wsl.exe`。HallJoy 已在 Windows 11 上用真实的 USB 键盘检查过。
 
 ## 🧠 工作原理
 
@@ -109,7 +110,7 @@ flowchart LR
 
 ## 🧩 为你的项目添加设置
 
-把 `testbench.json` 放进项目文件夹，然后运行 `.\Start.cmd ..\my-project`。其中的路径从该文件夹开始，`*` 会选择最新的文件。Testbench 会先显示这些设置，经你同意后才使用。
+把 `testbench.json` 放进项目文件夹，然后运行 `.\command\Start.cmd ..\my-project`。其中的路径从该文件夹开始，`*` 会选择最新的文件。Testbench 会先显示这些设置，经你同意后才使用。
 
 ```json
 {
@@ -134,13 +135,13 @@ flowchart LR
 | `packages` | 用 apt 安装的软件包 | `["libgtk-3-0"]` |
 | `logs` | 运行后要收集的文件 | `["~/.config/tool/*.log"]` |
 
-只适用于你自己电脑的设置放在 `apps\local\name.json`，用 `.\Start.cmd name` 启动。该文件夹不会进入 Git。完整示例：[apps/halljoy.json](../apps/halljoy.json)。
+只适用于你自己电脑的设置放在 `app\profiles\local\name.json`，用 `.\command\Start.cmd name` 启动。该文件夹不会进入 Git。完整示例：[app/profiles/halljoy.json](../app/profiles/halljoy.json)。
 
 ## ✅ 自动检查
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
 成功时退出代码为 0，失败时为 1。`-Yes` 会同意所有问题，包括更改 WSL 设置和安装软件包。
@@ -153,10 +154,11 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 💡 须知
 
-- ⌨️ USB 设备在 Linux 中时，无法在 Windows 中使用。如果它是你唯一的键盘，请用鼠标关闭应用。运行 `ReturnUsb.cmd` 或重新插拔线缆也能让它回来。
+- ⌨️ USB 设备在 Linux 中时，无法在 Windows 中使用。如果它是你唯一的键盘，请用鼠标关闭应用。运行 `command\ReturnUsb.cmd` 或重新插拔线缆也能让它回来。
 - 🛡️ 这不是沙盒。应用可以通过 `/mnt` 读取你的 Windows 磁盘，请只运行可信的文件。
 - 🖥️ WSL 没有完整的桌面、托盘和常规显卡驱动，USB 也要经过虚拟网络。不要在这里测量延迟。
 - 🔁 如果 WSL 的屏幕本身重启，Testbench 会说明情况，并再启动一次应用。
+- 🌐 如果 Linux 无法访问互联网（例如被防火墙或 VPN 阻止），Testbench 会询问是否通过 Windows 下载缺少的软件包。
 - 🔏 日志可能包含隐私数据，分享前请先查看。
 - 🌍 程序消息提供英语和俄语。
 
@@ -164,27 +166,27 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 技术 | 用途 | 位置 |
 | --- | --- | --- |
-| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 菜单、USB 和 WSL 设置，使用 Windows 自带的版本即可 | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | 解包并启动应用，收集日志 | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 在 Windows 中运行带真实内核和窗口的 Linux | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 把 USB 设备从 Windows 交给 Linux | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 让单个程序看到软件包文件，而无需安装 | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | 应用和项目的设置 | [apps/halljoy.json](../apps/halljoy.json) |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 菜单、USB 和 WSL 设置，使用 Windows 自带的版本即可 | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | 解包并启动应用，收集日志 | [app/linux/testbench.sh](../app/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 在 Windows 中运行带真实内核和窗口的 Linux | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 把 USB 设备从 Windows 交给 Linux | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 让单个程序看到软件包文件，而无需安装 | [app/linux/overlay.sh](../app/linux/overlay.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | 应用和项目的设置 | [app/profiles/halljoy.json](../app/profiles/halljoy.json) |
 
 ## 🗂️ 目录结构
 
 | 位置 | 用途 |
 | --- | --- |
-| [Start.cmd](../Start.cmd) | 从这里开始，或把文件拖到上面 |
-| [ReturnUsb.cmd](../ReturnUsb.cmd) | 让所有 USB 设备回到 Windows |
-| [src/testbench.ps1](../src/testbench.ps1) | Windows 部分 |
-| [src/cleanup.ps1](../src/cleanup.ps1) | 窗口关闭后归还设备 |
-| [src/linux/testbench.sh](../src/linux/testbench.sh) | Linux 部分 |
-| [src/lang](../src/lang) | 英语和俄语消息 |
-| [apps](../apps) | 设置示例 |
-| [tests/run.sh](../tests/run.sh) | 30 项检查 |
+| [command](../command) | 启动、归还 USB 设备、打包、检查 |
+| [app/windows](../app/windows) | Windows 部分：菜单、USB、WSL 设置 |
+| [app/linux](../app/linux) | Linux 部分：解包、访问权限、日志 |
+| [app/profiles](../app/profiles) | 应用设置 |
+| [docs](../docs) | 本文的其他语言版本和图片 |
+| [tools](../tools) | 打包和 34 项检查 |
+| `build` | 运行结果和 ZIP，不进入 Git |
+| [Makefile](../Makefile) | 命令的简短名称：`make help` |
 
-`tests/run.sh` 在 Linux 上运行，用替代程序模拟 `wsl.exe` 和 `usbipd`。需要 PowerShell 7、Python 3 和 `dpkg-deb`，不需要 USB 设备。
+`sh command/Check.command` 在 Linux 上运行，用替代程序模拟 `wsl.exe` 和 `usbipd`。需要 PowerShell 7、Python 3 和 `dpkg-deb`，不需要 USB 设备。
 
 ## 👤 作者与许可证
 

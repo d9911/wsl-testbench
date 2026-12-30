@@ -10,11 +10,11 @@
 
 <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-<img src="img/demo.gif" width="760" alt="Файл .deb запускается из PowerShell, открывается окно, затем USB-устройство возвращается в Windows">
+<img src="img/demo.gif" width="760" alt="В PowerShell открывается папка с пятью пакетами, PiStream запускается из .rpm, затем HallJoy получает USB-клавиатуру и возвращает её">
 
 </div>
 
-Вы собираете версию для Linux на компьютере с Windows и хотите проверить её раньше пользователей. Перетащите файл на `Start.cmd`: Testbench откроет его в WSL, подключит выбранное USB-устройство, сохранит журналы и ответит `PASS` или `FAIL`.
+Вы собираете версию для Linux на компьютере с Windows и хотите проверить её раньше пользователей. Перетащите файл на `command\Start.cmd`: Testbench откроет его в WSL, подключит выбранное USB-устройство, сохранит журналы и ответит `PASS` или `FAIL`.
 
 ## ✨ Что умеет
 
@@ -33,6 +33,8 @@
 
 ## 🚀 Запуск
 
+[**Скачайте ZIP**](https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.zip) и распакуйте. Сам Testbench устанавливать не нужно.
+
 Нужна Windows 11. Вторая команда нужна только для USB-устройств:
 
 ```powershell
@@ -40,14 +42,14 @@ wsl --install
 winget install --exact dorssel.usbipd-win
 ```
 
-Перетащите файл или папку на `Start.cmd`, откройте его и выберите или используйте терминал:
+Перетащите файл или папку на `command\Start.cmd`, откройте его и выберите или используйте терминал:
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # полный путь
-.\Start.cmd ..\my-project                        # самый новый пакет в папке
-.\Start.cmd ..\my-project\build\tool.deb        # относительный путь
-.\Start.cmd .\tool.rpm -Usb 3151:5030           # с USB-устройством
-.\Start.cmd -Command "glxgears" -NoUsb          # команда внутри WSL
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # полный путь
+.\command\Start.cmd ..\my-project                        # самый новый пакет в папке
+.\command\Start.cmd ..\my-project\build\tool.deb        # относительный путь
+.\command\Start.cmd .\tool.rpm -Usb 3151:5030           # с USB-устройством
+.\command\Start.cmd -Command "glxgears" -NoUsb          # команда внутри WSL
 ```
 
 Относительные пути считаются от текущей папки. Если пакетов в папке несколько, Testbench покажет их список, самый новый первым.
@@ -69,13 +71,12 @@ Snap и Flatpak требуют своих служб и не поддержив�
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
-<td width="33%" valign="top"><img src="img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
-<td width="33%" valign="top"><img src="img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+<td width="50%" valign="top"><img src="img/pistream.png" alt="PiStream · .rpm"><br><b>PiStream · .rpm</b></td>
+<td width="50%" valign="top"><img src="img/keyscribe.png" alt="KeyScribe · .deb"><br><b>KeyScribe · .deb</b></td>
 </tr>
 </table>
 
-Эти пакеты взяты из Ubuntu и с GitHub, Testbench запустил их без установки. Снимки сделаны в Ubuntu 24.04 с заменителем `wsl.exe`.
+[PiStream](https://github.com/d9911/PiStream) вычисляет знаки числа π, [KeyScribe](https://github.com/d9911/KeyScribe) набирает текст настоящими нажатиями клавиш. Testbench запустил все пять Linux-пакетов PiStream и DEB KeyScribe без установки. Снимки сделаны в Ubuntu 24.04 с заменителем `wsl.exe`. HallJoy проверен в Windows 11 с настоящей USB-клавиатурой.
 
 ## 🧠 Как это работает
 
@@ -109,7 +110,7 @@ flowchart LR
 
 ## 🧩 Настройки для вашего проекта
 
-Положите `testbench.json` в папку проекта и запустите `.\Start.cmd ..\my-project`. Пути в нём считаются от этой папки, а `*` выбирает самый новый файл. Testbench покажет эти настройки и спросит, прежде чем их применить.
+Положите `testbench.json` в папку проекта и запустите `.\command\Start.cmd ..\my-project`. Пути в нём считаются от этой папки, а `*` выбирает самый новый файл. Testbench покажет эти настройки и спросит, прежде чем их применить.
 
 ```json
 {
@@ -134,13 +135,13 @@ flowchart LR
 | `packages` | пакеты, которые поставить через apt | `["libgtk-3-0"]` |
 | `logs` | файлы, которые собрать после запуска | `["~/.config/tool/*.log"]` |
 
-Настройки только для вашего компьютера кладите в `apps\local\name.json`, запуск: `.\Start.cmd name`. Эта папка не попадает в Git. Полный пример: [apps/halljoy.json](../apps/halljoy.json).
+Настройки только для вашего компьютера кладите в `app\profiles\local\name.json`, запуск: `.\command\Start.cmd name`. Эта папка не попадает в Git. Полный пример: [app/profiles/halljoy.json](../app/profiles/halljoy.json).
 
 ## ✅ Автоматическая проверка
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
 Код выхода 0 означает успех, 1 означает ошибку. `-Yes` соглашается на все вопросы, в том числе на изменение настроек WSL и установку пакетов.
@@ -153,10 +154,11 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 💡 Полезно знать
 
-- ⌨️ Пока USB-устройство в Linux, в Windows оно не работает. Если это ваша единственная клавиатура, закройте программу мышью. Вернуть её можно и через `ReturnUsb.cmd` или переподключив кабель.
+- ⌨️ Пока USB-устройство в Linux, в Windows оно не работает. Если это ваша единственная клавиатура, закройте программу мышью. Вернуть её можно и через `command\ReturnUsb.cmd` или переподключив кабель.
 - 🛡️ Это не песочница. Программа может читать диски Windows через `/mnt`, поэтому запускайте только файлы, которым доверяете.
 - 🖥️ В WSL нет полноценного рабочего стола, трея и обычных драйверов видеокарты, а USB идёт через виртуальную сеть. Задержку здесь не измеряйте.
 - 🔁 Если перезапустится сам экран WSL, Testbench сообщит об этом и запустит программу ещё раз.
+- 🌐 Если у Linux нет доступа в интернет, например из-за брандмауэра или VPN, Testbench предложит скачать недостающие пакеты через Windows.
 - 🔏 В журналах могут быть личные данные. Просмотрите их перед отправкой.
 - 🌍 Сообщения есть на английском и русском.
 
@@ -164,27 +166,27 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | Технология | Что делает | Где |
 | --- | --- | --- |
-| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | меню, USB и настройки WSL; хватает версии, встроенной в Windows | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | распаковывает и запускает программу, собирает журналы | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | Linux с настоящим ядром и окнами внутри Windows | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | передаёт USB-устройство из Windows в Linux | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | показывает файлы пакета одной программе, не устанавливая их | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | настройки программ и проектов | [apps/halljoy.json](../apps/halljoy.json) |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | меню, USB и настройки WSL; хватает версии, встроенной в Windows | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | распаковывает и запускает программу, собирает журналы | [app/linux/testbench.sh](../app/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | Linux с настоящим ядром и окнами внутри Windows | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | передаёт USB-устройство из Windows в Linux | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | показывает файлы пакета одной программе, не устанавливая их | [app/linux/overlay.sh](../app/linux/overlay.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | настройки программ и проектов | [app/profiles/halljoy.json](../app/profiles/halljoy.json) |
 
 ## 🗂️ Структура
 
 | Где | Что делает |
 | --- | --- |
-| [Start.cmd](../Start.cmd) | начните отсюда или перетащите сюда файл |
-| [ReturnUsb.cmd](../ReturnUsb.cmd) | возвращает все USB-устройства |
-| [src/testbench.ps1](../src/testbench.ps1) | часть для Windows |
-| [src/cleanup.ps1](../src/cleanup.ps1) | возвращает устройство, когда окно закрыто |
-| [src/linux/testbench.sh](../src/linux/testbench.sh) | часть для Linux |
-| [src/lang](../src/lang) | сообщения на английском и русском |
-| [apps](../apps) | примеры настроек |
-| [tests/run.sh](../tests/run.sh) | 30 проверок |
+| [command](../command) | запуск, возврат USB, упаковка, проверка |
+| [app/windows](../app/windows) | часть для Windows: меню, USB, настройки WSL |
+| [app/linux](../app/linux) | часть для Linux: распаковка, доступ, журналы |
+| [app/profiles](../app/profiles) | настройки программ |
+| [docs](../docs) | этот текст на других языках, картинки |
+| [tools](../tools) | упаковка и 34 проверки |
+| `build` | результаты запусков и ZIP, в Git не попадает |
+| [Makefile](../Makefile) | короткие имена команд: `make help` |
 
-`tests/run.sh` работает в Linux с заменителями `wsl.exe` и `usbipd`. Нужны PowerShell 7, Python 3 и `dpkg-deb`, USB-устройства не нужны.
+`sh command/Check.command` работает в Linux с заменителями `wsl.exe` и `usbipd`. Нужны PowerShell 7, Python 3 и `dpkg-deb`, USB-устройства не нужны.
 
 ## 👤 Автор и лицензия
 

@@ -10,11 +10,11 @@
 
 <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-<img src="img/demo.gif" width="760" alt="PowerShell에서 .deb가 시작되어 창이 열리고 USB 장치가 Windows로 돌아오는 모습">
+<img src="img/demo.gif" width="760" alt="PowerShell에서 패키지 다섯 개가 든 폴더를 열고 PiStream을 .rpm에서 시작한 뒤, HallJoy가 USB 키보드를 받았다가 돌려주는 모습">
 
 </div>
 
-Windows 컴퓨터에서 Linux용으로 빌드하고, 사용자보다 먼저 작동을 확인하고 싶을 때 쓰는 도구입니다. 파일을 `Start.cmd`에 끌어다 놓으면 Testbench가 WSL에서 열고, 선택한 USB 장치를 연결하고, 로그를 저장한 뒤 `PASS` 또는 `FAIL`을 알려 줍니다.
+Windows 컴퓨터에서 Linux용으로 빌드하고, 사용자보다 먼저 작동을 확인하고 싶을 때 쓰는 도구입니다. 파일을 `command\Start.cmd`에 끌어다 놓으면 Testbench가 WSL에서 열고, 선택한 USB 장치를 연결하고, 로그를 저장한 뒤 `PASS` 또는 `FAIL`을 알려 줍니다.
 
 ## ✨ 할 수 있는 일
 
@@ -33,6 +33,8 @@ Windows 컴퓨터에서 Linux용으로 빌드하고, 사용자보다 먼저 작�
 
 ## 🚀 시작하기
 
+[**ZIP을 내려받아**](https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.zip) 압축을 푸세요. Testbench 자체는 설치할 필요가 없습니다.
+
 Windows 11이 필요합니다. 두 번째 명령은 USB 장치를 쓸 때만 필요합니다.
 
 ```powershell
@@ -40,14 +42,14 @@ wsl --install
 winget install --exact dorssel.usbipd-win
 ```
 
-파일이나 폴더를 `Start.cmd`에 끌어다 놓거나, 열어서 선택하거나, 터미널을 사용하세요.
+파일이나 폴더를 `command\Start.cmd`에 끌어다 놓거나, 열어서 선택하거나, 터미널을 사용하세요.
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 전체 경로
-.\Start.cmd ..\my-project                        # 폴더의 최신 패키지
-.\Start.cmd ..\my-project\build\tool.deb        # 상대 경로
-.\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 장치 연결
-.\Start.cmd -Command "glxgears" -NoUsb          # WSL 안의 명령
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 전체 경로
+.\command\Start.cmd ..\my-project                        # 폴더의 최신 패키지
+.\command\Start.cmd ..\my-project\build\tool.deb        # 상대 경로
+.\command\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 장치 연결
+.\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 안의 명령
 ```
 
 상대 경로는 현재 폴더를 기준으로 합니다. 폴더에 패키지가 여러 개면 최신 파일부터 목록으로 보여 줍니다.
@@ -69,13 +71,12 @@ Snap과 Flatpak은 자체 서비스가 필요해 지원하지 않습니다. 패�
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
-<td width="33%" valign="top"><img src="img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
-<td width="33%" valign="top"><img src="img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+<td width="50%" valign="top"><img src="img/pistream.png" alt="PiStream · .rpm"><br><b>PiStream · .rpm</b></td>
+<td width="50%" valign="top"><img src="img/keyscribe.png" alt="KeyScribe · .deb"><br><b>KeyScribe · .deb</b></td>
 </tr>
 </table>
 
-Ubuntu와 GitHub에서 받은 패키지를 Testbench가 설치 없이 실행했습니다. 화면은 Ubuntu 24.04에서 `wsl.exe` 대역 프로그램을 사용해 찍었습니다.
+[PiStream](https://github.com/d9911/PiStream)은 원주율을 계산하고 [KeyScribe](https://github.com/d9911/KeyScribe)는 실제 키 입력으로 글을 입력합니다. Testbench는 PiStream의 Linux 패키지 다섯 가지와 KeyScribe의 DEB를 설치 없이 실행했습니다. 화면은 Ubuntu 24.04에서 `wsl.exe` 대역 프로그램을 사용해 찍었습니다. HallJoy는 Windows 11에서 실제 USB 키보드로 확인했습니다.
 
 ## 🧠 작동 방식
 
@@ -109,7 +110,7 @@ flowchart LR
 
 ## 🧩 프로젝트 설정
 
-프로젝트 폴더에 `testbench.json`을 넣고 `.\Start.cmd ..\my-project`를 실행하세요. 경로는 그 폴더를 기준으로 하고 `*`는 최신 파일을 고릅니다. Testbench는 설정을 먼저 보여 주고 확인을 받은 뒤 사용합니다.
+프로젝트 폴더에 `testbench.json`을 넣고 `.\command\Start.cmd ..\my-project`를 실행하세요. 경로는 그 폴더를 기준으로 하고 `*`는 최신 파일을 고릅니다. Testbench는 설정을 먼저 보여 주고 확인을 받은 뒤 사용합니다.
 
 ```json
 {
@@ -134,13 +135,13 @@ flowchart LR
 | `packages` | apt로 설치할 패키지 | `["libgtk-3-0"]` |
 | `logs` | 실행 후 모을 파일 | `["~/.config/tool/*.log"]` |
 
-내 컴퓨터에만 필요한 설정은 `apps\local\name.json`에 두고 `.\Start.cmd name`으로 시작합니다. 이 폴더는 Git에 포함되지 않습니다. 전체 예: [apps/halljoy.json](../apps/halljoy.json)
+내 컴퓨터에만 필요한 설정은 `app\profiles\local\name.json`에 두고 `.\command\Start.cmd name`으로 시작합니다. 이 폴더는 Git에 포함되지 않습니다. 전체 예: [app/profiles/halljoy.json](../app/profiles/halljoy.json)
 
 ## ✅ 자동 검사
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
 성공하면 종료 코드가 0, 실패하면 1입니다. `-Yes`는 WSL 설정 변경과 패키지 설치를 포함한 모든 질문에 동의합니다.
@@ -153,10 +154,11 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 💡 알아 두기
 
-- ⌨️ USB 장치가 Linux에 있는 동안에는 Windows에서 작동하지 않습니다. 하나뿐인 키보드라면 마우스로 앱을 닫으세요. `ReturnUsb.cmd`를 실행하거나 케이블을 다시 꽂아도 돌아옵니다.
+- ⌨️ USB 장치가 Linux에 있는 동안에는 Windows에서 작동하지 않습니다. 하나뿐인 키보드라면 마우스로 앱을 닫으세요. `command\ReturnUsb.cmd`를 실행하거나 케이블을 다시 꽂아도 돌아옵니다.
 - 🛡️ 샌드박스가 아닙니다. 앱이 `/mnt`를 통해 Windows 드라이브를 읽을 수 있으니 믿을 수 있는 파일만 실행하세요.
 - 🖥️ WSL에는 완전한 데스크톱, 트레이, 일반적인 GPU 드라이버가 없고 USB는 가상 네트워크를 거칩니다. 여기서 지연 시간을 재지 마세요.
 - 🔁 WSL 화면 자체가 다시 시작되면 이를 알리고 앱을 한 번 더 실행합니다.
+- 🌐 방화벽이나 VPN 때문에 Linux에서 인터넷에 연결할 수 없으면 부족한 패키지를 Windows를 통해 내려받을지 묻습니다.
 - 🔏 로그에는 개인 정보가 있을 수 있습니다. 공유하기 전에 확인하세요.
 - 🌍 메시지는 영어와 러시아어로 나옵니다.
 
@@ -164,27 +166,27 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 기술 | 하는 일 | 위치 |
 | --- | --- | --- |
-| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 메뉴, USB, WSL 설정. Windows에 기본 포함된 버전으로 작동합니다 | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | 앱의 압축을 풀어 시작하고 로그를 모읍니다 | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 실제 커널과 창을 갖춘 Linux를 Windows에서 실행합니다 | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | USB 장치를 Windows에서 Linux로 넘깁니다 | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 설치하지 않고 한 프로그램에만 패키지 파일을 보여 줍니다 | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | 앱과 프로젝트 설정 | [apps/halljoy.json](../apps/halljoy.json) |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 메뉴, USB, WSL 설정. Windows에 기본 포함된 버전으로 작동합니다 | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | 앱의 압축을 풀어 시작하고 로그를 모읍니다 | [app/linux/testbench.sh](../app/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 실제 커널과 창을 갖춘 Linux를 Windows에서 실행합니다 | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | USB 장치를 Windows에서 Linux로 넘깁니다 | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | 설치하지 않고 한 프로그램에만 패키지 파일을 보여 줍니다 | [app/linux/overlay.sh](../app/linux/overlay.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | 앱과 프로젝트 설정 | [app/profiles/halljoy.json](../app/profiles/halljoy.json) |
 
 ## 🗂️ 구조
 
 | 위치 | 하는 일 |
 | --- | --- |
-| [Start.cmd](../Start.cmd) | 여기서 시작하거나 파일을 끌어다 놓으세요 |
-| [ReturnUsb.cmd](../ReturnUsb.cmd) | 모든 USB 장치를 되돌립니다 |
-| [src/testbench.ps1](../src/testbench.ps1) | Windows 부분 |
-| [src/cleanup.ps1](../src/cleanup.ps1) | 창이 닫히면 장치를 되돌립니다 |
-| [src/linux/testbench.sh](../src/linux/testbench.sh) | Linux 부분 |
-| [src/lang](../src/lang) | 영어와 러시아어 메시지 |
-| [apps](../apps) | 설정 예 |
-| [tests/run.sh](../tests/run.sh) | 검사 30개 |
+| [command](../command) | 시작, USB 장치 되돌리기, 묶기, 검사 |
+| [app/windows](../app/windows) | Windows 부분: 메뉴, USB, WSL 설정 |
+| [app/linux](../app/linux) | Linux 부분: 압축 해제, 접근 권한, 로그 |
+| [app/profiles](../app/profiles) | 앱 설정 |
+| [docs](../docs) | 다른 언어로 된 이 문서와 그림 |
+| [tools](../tools) | 묶기와 검사 34개 |
+| `build` | 실행 결과와 ZIP, Git에는 포함되지 않음 |
+| [Makefile](../Makefile) | 명령의 짧은 이름: `make help` |
 
-`tests/run.sh`는 Linux에서 `wsl.exe`와 `usbipd`의 대역 프로그램으로 실행됩니다. PowerShell 7, Python 3, `dpkg-deb`가 필요하고 USB 장치는 필요 없습니다.
+`sh command/Check.command`는 Linux에서 `wsl.exe`와 `usbipd`의 대역 프로그램으로 실행됩니다. PowerShell 7, Python 3, `dpkg-deb`가 필요하고 USB 장치는 필요 없습니다.
 
 ## 👤 제작자와 라이선스
 

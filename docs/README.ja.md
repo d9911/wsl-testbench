@@ -10,11 +10,11 @@
 
 <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-<img src="img/demo.gif" width="760" alt=".deb が PowerShell から起動してウィンドウが開き、USB 機器が Windows に戻る様子">
+<img src="img/demo.gif" width="760" alt="PowerShell で 5 つのパッケージが入ったフォルダーを開き、PiStream を .rpm から起動し、続いて HallJoy が USB キーボードを受け取って返す様子">
 
 </div>
 
-Windows パソコンで Linux 版をビルドしていて、利用者より先に動作を確かめたい方のためのツールです。ファイルを `Start.cmd` にドロップすると、Testbench が WSL で開き、選んだ USB 機器を接続し、ログを保存して `PASS` か `FAIL` を表示します。
+Windows パソコンで Linux 版をビルドしていて、利用者より先に動作を確かめたい方のためのツールです。ファイルを `command\Start.cmd` にドロップすると、Testbench が WSL で開き、選んだ USB 機器を接続し、ログを保存して `PASS` か `FAIL` を表示します。
 
 ## ✨ できること
 
@@ -33,6 +33,8 @@ Windows パソコンで Linux 版をビルドしていて、利用者より先�
 
 ## 🚀 使い方
 
+[**ZIP をダウンロード**](https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.zip)して展開します。Testbench 自体のインストールは不要です。
+
 Windows 11 が必要です。2 行目のコマンドは USB 機器を使う場合だけ必要です。
 
 ```powershell
@@ -40,14 +42,14 @@ wsl --install
 winget install --exact dorssel.usbipd-win
 ```
 
-ファイルやフォルダーを `Start.cmd` にドロップするか、開いて選びます。ターミナルからも使えます。
+ファイルやフォルダーを `command\Start.cmd` にドロップするか、開いて選びます。ターミナルからも使えます。
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 絶対パス
-.\Start.cmd ..\my-project                        # フォルダー内の最新パッケージ
-.\Start.cmd ..\my-project\build\tool.deb        # 相対パス
-.\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 機器を接続
-.\Start.cmd -Command "glxgears" -NoUsb          # WSL 内のコマンド
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # 絶対パス
+.\command\Start.cmd ..\my-project                        # フォルダー内の最新パッケージ
+.\command\Start.cmd ..\my-project\build\tool.deb        # 相対パス
+.\command\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 機器を接続
+.\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 内のコマンド
 ```
 
 相対パスは現在のフォルダーが基準です。フォルダーに複数のパッケージがあるときは、新しい順に一覧を表示します。
@@ -69,13 +71,12 @@ Snap と Flatpak は専用のサービスが必要なため、対応していま
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
-<td width="33%" valign="top"><img src="img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
-<td width="33%" valign="top"><img src="img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+<td width="50%" valign="top"><img src="img/pistream.png" alt="PiStream · .rpm"><br><b>PiStream · .rpm</b></td>
+<td width="50%" valign="top"><img src="img/keyscribe.png" alt="KeyScribe · .deb"><br><b>KeyScribe · .deb</b></td>
 </tr>
 </table>
 
-Ubuntu と GitHub から入手したパッケージを、Testbench でインストールせずに起動しました。画像は Ubuntu 24.04 上で、`wsl.exe` の代役を使って撮影したものです。
+[PiStream](https://github.com/d9911/PiStream) は円周率を計算し、[KeyScribe](https://github.com/d9911/KeyScribe) は実際のキー入力で文章を打ちます。Testbench は PiStream の Linux 用パッケージ 5 種類すべてと KeyScribe の DEB を、インストールせずに起動しました。画像は Ubuntu 24.04 上で、`wsl.exe` の代役を使って撮影したものです。HallJoy は Windows 11 と実際の USB キーボードで確認しました。
 
 ## 🧠 しくみ
 
@@ -109,7 +110,7 @@ flowchart LR
 
 ## 🧩 プロジェクト用の設定
 
-プロジェクトのフォルダーに `testbench.json` を置き、`.\Start.cmd ..\my-project` を実行します。パスはそのフォルダーが基準で、`*` は最新のファイルを選びます。Testbench は設定を表示し、確認してから使います。
+プロジェクトのフォルダーに `testbench.json` を置き、`.\command\Start.cmd ..\my-project` を実行します。パスはそのフォルダーが基準で、`*` は最新のファイルを選びます。Testbench は設定を表示し、確認してから使います。
 
 ```json
 {
@@ -134,13 +135,13 @@ flowchart LR
 | `packages` | apt で入れるパッケージ | `["libgtk-3-0"]` |
 | `logs` | 実行後に集めるファイル | `["~/.config/tool/*.log"]` |
 
-自分のパソコンだけの設定は `apps\local\name.json` に置き、`.\Start.cmd name` で起動します。このフォルダーは Git に入りません。完全な例: [apps/halljoy.json](../apps/halljoy.json)
+自分のパソコンだけの設定は `app\profiles\local\name.json` に置き、`.\command\Start.cmd name` で起動します。このフォルダーは Git に入りません。完全な例: [app/profiles/halljoy.json](../app/profiles/halljoy.json)
 
 ## ✅ 自動チェック
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
 終了コードは成功なら 0、失敗なら 1 です。`-Yes` は、WSL の設定変更やパッケージのインストールを含むすべての質問に同意します。
@@ -153,10 +154,11 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 💡 知っておきたいこと
 
-- ⌨️ USB 機器は Linux で使用中、Windows では使えません。唯一のキーボードなら、マウスでアプリを閉じてください。`ReturnUsb.cmd` やケーブルの差し直しでも戻ります。
+- ⌨️ USB 機器は Linux で使用中、Windows では使えません。唯一のキーボードなら、マウスでアプリを閉じてください。`command\ReturnUsb.cmd` やケーブルの差し直しでも戻ります。
 - 🛡️ サンドボックスではありません。アプリは `/mnt` から Windows のドライブを読めます。信頼できるファイルだけを実行してください。
 - 🖥️ WSL には完全なデスクトップ、トレイ、通常の GPU ドライバーがなく、USB は仮想ネットワークを通ります。ここで遅延を測らないでください。
 - 🔁 WSL の画面そのものが再起動した場合は、その旨を表示し、アプリをもう一度だけ起動します。
+- 🌐 ファイアウォールや VPN などで Linux からインターネットに接続できない場合は、足りないパッケージを Windows 経由でダウンロードするか確認します。
 - 🔏 ログには個人的な情報が含まれることがあります。共有する前に確認してください。
 - 🌍 メッセージは英語とロシア語です。
 
@@ -164,27 +166,27 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 技術 | 役割 | 場所 |
 | --- | --- | --- |
-| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | メニュー、USB、WSL の設定。Windows 標準の版で動きます | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | アプリを展開して起動し、ログを集めます | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 本物のカーネルとウィンドウを備えた Linux を Windows で動かします | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | USB 機器を Windows から Linux に渡します | [src/testbench.ps1](../src/testbench.ps1) |
-| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | インストールせずに、1 つのプログラムだけにパッケージのファイルを見せます | [src/linux/testbench.sh](../src/linux/testbench.sh) |
-| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | アプリとプロジェクトの設定 | [apps/halljoy.json](../apps/halljoy.json) |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | メニュー、USB、WSL の設定。Windows 標準の版で動きます | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | アプリを展開して起動し、ログを集めます | [app/linux/testbench.sh](../app/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | 本物のカーネルとウィンドウを備えた Linux を Windows で動かします | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | USB 機器を Windows から Linux に渡します | [app/windows/testbench.ps1](../app/windows/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | インストールせずに、1 つのプログラムだけにパッケージのファイルを見せます | [app/linux/overlay.sh](../app/linux/overlay.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | アプリとプロジェクトの設定 | [app/profiles/halljoy.json](../app/profiles/halljoy.json) |
 
 ## 🗂️ 構成
 
 | 場所 | 役割 |
 | --- | --- |
-| [Start.cmd](../Start.cmd) | ここから開始。ファイルのドロップも可能 |
-| [ReturnUsb.cmd](../ReturnUsb.cmd) | すべての USB 機器を戻す |
-| [src/testbench.ps1](../src/testbench.ps1) | Windows 側 |
-| [src/cleanup.ps1](../src/cleanup.ps1) | ウィンドウが閉じたら機器を戻す |
-| [src/linux/testbench.sh](../src/linux/testbench.sh) | Linux 側 |
-| [src/lang](../src/lang) | 英語とロシア語のメッセージ |
-| [apps](../apps) | 設定例 |
-| [tests/run.sh](../tests/run.sh) | 30 項目のチェック |
+| [command](../command) | 起動、USB 機器の返却、パッケージ作成、チェック |
+| [app/windows](../app/windows) | Windows 側: メニュー、USB、WSL の設定 |
+| [app/linux](../app/linux) | Linux 側: 展開、アクセス許可、ログ |
+| [app/profiles](../app/profiles) | アプリの設定 |
+| [docs](../docs) | ほかの言語版と画像 |
+| [tools](../tools) | パッケージ作成と 34 項目のチェック |
+| `build` | 実行結果と ZIP。Git には入りません |
+| [Makefile](../Makefile) | コマンドの短い名前: `make help` |
 
-`tests/run.sh` は Linux 上で、`wsl.exe` と `usbipd` の代役を使って動きます。PowerShell 7、Python 3、`dpkg-deb` が必要で、USB 機器は不要です。
+`sh command/Check.command` は Linux 上で、`wsl.exe` と `usbipd` の代役を使って動きます。PowerShell 7、Python 3、`dpkg-deb` が必要で、USB 機器は不要です。
 
 ## 👤 作者とライセンス
 

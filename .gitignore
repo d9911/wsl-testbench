@@ -1,4 +1,10 @@
-/runs/
-/apps/local/
+# Results: runs and the ZIP for users
+/build/
+
+# Your own profiles
+/app/profiles/local/
+
+# Local files of the editor and the system
+/.vscode/
 desktop.ini
-.vscode/
+.DS_Store

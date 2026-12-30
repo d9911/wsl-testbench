@@ -1,0 +1,29 @@
+﻿# Packs the files that a user needs into build\wsl-testbench.zip.
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 2
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$root = Split-Path -Parent $PSScriptRoot
+$version = [IO.File]::ReadAllText([IO.Path]::Combine($root, 'app', 'VERSION')).Trim()
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version in app/VERSION: $version" }
+
+$files = @('README.md', 'LICENSE', 'command/Start.cmd', 'command/ReturnUsb.cmd')
+foreach ($folder in 'app', 'docs') {
+    $files += Get-ChildItem -LiteralPath (Join-Path $root $folder) -Recurse -File |
+        ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |
+        # Your own profiles stay on your computer.
+        Where-Object { $_ -notlike 'app/profiles/local/*' -and $_ -notlike '*/desktop.ini' }
+}
+foreach ($file in $files | Where-Object { $_ -like '*.sh' }) {
+    if ([IO.File]::ReadAllText((Join-Path $root $file)).Contains("`r")) { throw "Bash cannot read Windows line endings: $file" }
+}
+
+$null = New-Item -ItemType Directory -Path (Join-Path $root 'build') -Force
+$target = [IO.Path]::Combine($root, 'build', 'wsl-testbench.zip')
+if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target }
+$archive = [IO.Compression.ZipFile]::Open($target, 'Create')
+try {
+    foreach ($file in $files | Sort-Object) {
+        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root $file), "wsl-testbench/$file")
+    }
+} finally { $archive.Dispose() }
+Write-Host "build\wsl-testbench.zip: version $version, $($files.Count) files"

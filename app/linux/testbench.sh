@@ -2,16 +2,19 @@
 # Linux half of WSL Testbench. testbench.ps1 writes the job file and calls:
 #   prepare JOB        (root) install listed packages, load kernel modules
 #   needs JOB          print the packages that a .deb asks for and Linux lacks
+#   offline JOB        print the package servers if packages are missing and Linux
+#                      cannot reach the servers
 #   port               print the state of the usbipd port as seen from Linux
 #   grant JOB USER     (root) give USER the attached device and listed nodes
 #   run JOB            start the application, collect logs, write result.txt
 #   stop JOB           end an application whose console window was closed
 set -u
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 say() { printf '%s\n' "$*"; }
 
 load_job() {
-    name=app app='' command='' entry='' usb='' smoke=0
+    name=app app='' command='' entry='' usb='' smoke=0 proxy='' offline=''
     args=() report=() access=() modules=() packages=() logs=()
     # shellcheck disable=SC1090
     source "$1"
@@ -30,20 +33,52 @@ unpackers() {
     esac
 }
 
-prepare() {
-    local module package missing=()
+# Sets "missing" to the listed packages that are not installed.
+find_missing() {
+    local package
+    missing=()
     [[ -n $command ]] || unpackers
     for package in ${packages[@]+"${packages[@]}"}; do
-        [[ $package =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { say "Bad package name: $package"; return 1; }
+        [[ $package =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { say "Bad package name: $package" >&2; return 1; }
         dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed' || missing+=("$package")
     done
+}
+
+offline() {
+    local missing server servers=()
+    find_missing && ((${#missing[@]})) || return 0
+    while IFS= read -r server; do
+        [[ $server == https://* ]] && server=${server#https://} && [[ $server != *:* ]] && server+=:443
+        server=${server#http://}
+        [[ $server == *:* ]] || server+=:80
+        servers+=("$server")
+    done < <(grep -rhsE '^[^#]*https?://' "${APT_FOLDER:-/etc/apt}/sources.list" "${APT_FOLDER:-/etc/apt}/sources.list.d" |
+        grep -oE 'https?://[^/ ]+' | sort -u)
+    ((${#servers[@]})) || return 0
+    # One answering server is enough: a single broken mirror does not mean "no internet".
+    for server in "${servers[@]}"; do
+        timeout 4 bash -c "exec 3<>/dev/tcp/${server%:*}/${server##*:}" 2>/dev/null && return 0
+    done
+    say "${servers[*]}"
+}
+
+install_missing() {
+    local limits=(-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=1 -o DPkg::Lock::Timeout=30)
+    command -v apt-get >/dev/null || return 1
+    if [[ $proxy =~ ^http://127\.0\.0\.1:[0-9]+$ ]]; then
+        limits+=(-o "Acquire::http::Proxy=$proxy" -o "Acquire::https::Proxy=$proxy" -o Acquire::http::Pipeline-Depth=0)
+    fi
+    say "Installing: ${missing[*]}"
+    timeout 180 apt-get "${limits[@]}" update
+    DEBIAN_FRONTEND=noninteractive timeout --foreground 900 \
+        apt-get "${limits[@]}" install -y --no-install-recommends "${missing[@]}"
+}
+
+prepare() {
+    local module missing
+    find_missing || return 1
     if ((${#missing[@]})); then
-        command -v apt-get >/dev/null || { say "Install these packages yourself: ${missing[*]}"; return 1; }
-        say "Installing: ${missing[*]}"
-        local limits=(-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=1 -o DPkg::Lock::Timeout=30)
-        timeout 180 apt-get "${limits[@]}" update
-        DEBIAN_FRONTEND=noninteractive timeout --foreground 900 \
-            apt-get "${limits[@]}" install -y --no-install-recommends "${missing[@]}" || return 1
+        [[ -z $offline ]] && install_missing || say "Not installed: ${missing[*]}. Trying without them."
     fi
     [[ -n $usb ]] && modules+=(vhci-hcd)
     for module in ${modules[@]+"${modules[@]}"}; do
@@ -171,15 +206,14 @@ start_unpacked() {
         mkdir -p "$schemas" && glib-compile-schemas --targetdir="$schemas" "$root/usr/share/glib-2.0/schemas" 2>/dev/null &&
             export GSETTINGS_SCHEMA_DIR=$schemas
     fi
-    # shellcheck disable=SC2016
-    view=(unshare --user --map-root-user --mount bash -c '
-        root=$1 uid=$2 gid=$3 layers=$4; shift 4
-        for path in $layers; do mount -t overlay overlay -o "lowerdir=$root/$path:/$path" "/$path" || exit 125; done
-        exec unshare --user --map-user="$uid" --map-group="$gid" -- "$@"' testbench "$root" "$(id -u)" "$(id -g)" "${layers[*]}")
-    if [[ $program =~ ^(usr|opt|etc)/ && $root != *[:,\\]* ]] && "${view[@]}" true 2>/dev/null; then
+    mkdir -p "$root.view"
+    view=(unshare --user --map-root-user --mount bash "$here/overlay.sh"
+        "$root" "$root.view" "$(id -u)" "$(id -g)" "${layers[*]}")
+    if [[ $program =~ ^(usr|opt|etc)/ && $root != *[:,\\]* ]] && "${view[@]}" true; then
         start=("${view[@]}" "/$program")
         return
     fi
+    say 'The package cannot be shown in the system folders here. Using search paths instead.'
     for path in usr/lib usr/lib64 "usr/lib/$(uname -m)-linux-gnu" lib lib64; do
         [[ -d $root/$path ]] && libs+=$root/$path:
     done
@@ -375,6 +409,7 @@ stop() {
 
 case ${1:-} in
     prepare) load_job "$2"; prepare ;;
+    offline) load_job "$2"; offline ;;
     port) port ;;
     needs) load_job "$2"; needs ;;
     nodes) usb_nodes "$2" ;;

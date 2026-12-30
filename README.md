@@ -10,11 +10,11 @@
 
 <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="Wayland + X11" src="https://img.shields.io/badge/Wayland%20%2B%20X11-8A6100?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA0aDE4djEySDN6TTggMjFoOE0xMiAxNnY1Ii8%2BPC9zdmc%2B&amp;logoColor=white"> <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white">
 
-<img src="docs/img/demo.gif" width="760" alt="A .deb starts from PowerShell, its window opens, and the USB device returns to Windows">
+<img src="docs/img/demo.gif" width="760" alt="A folder with five packages opens from PowerShell, PiStream starts from its .rpm, then HallJoy gets a USB keyboard and gives it back">
 
 </div>
 
-You build for Linux on a Windows computer and want to see the result work before a user does. Drop the file on `Start.cmd`: Testbench opens it in WSL, connects the USB device you choose, saves the logs and says `PASS` or `FAIL`.
+You build for Linux on a Windows computer and want to see the result work before a user does. Drop the file on `command\Start.cmd`: Testbench opens it in WSL, connects the USB device you choose, saves the logs and says `PASS` or `FAIL`.
 
 ## ✨ What it can do
 
@@ -33,6 +33,8 @@ You build for Linux on a Windows computer and want to see the result work before
 
 ## 🚀 Start
 
+[**Download the ZIP**](https://github.com/d9911/wsl-testbench/releases/latest/download/wsl-testbench.zip) and unpack it. Testbench itself needs no installation.
+
 You need Windows 11. The second command is only for USB devices:
 
 ```powershell
@@ -40,14 +42,14 @@ wsl --install
 winget install --exact dorssel.usbipd-win
 ```
 
-Drop a file or a folder on `Start.cmd`, open it and choose, or use a terminal:
+Drop a file or a folder on `command\Start.cmd`, open it and choose, or use a terminal:
 
 ```powershell
-.\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # full path
-.\Start.cmd ..\my-project                        # newest package in a folder
-.\Start.cmd ..\my-project\build\tool.deb        # relative path
-.\Start.cmd .\tool.rpm -Usb 3151:5030           # with a USB device
-.\Start.cmd -Command "glxgears" -NoUsb          # a command inside WSL
+.\command\Start.cmd C:\Downloads\Tool-x86_64.AppImage   # full path
+.\command\Start.cmd ..\my-project                        # newest package in a folder
+.\command\Start.cmd ..\my-project\build\tool.deb        # relative path
+.\command\Start.cmd .\tool.rpm -Usb 3151:5030           # with a USB device
+.\command\Start.cmd -Command "glxgears" -NoUsb          # a command inside WSL
 ```
 
 Relative paths start at your current folder. If a folder has several packages, Testbench shows them with the newest first.
@@ -69,13 +71,12 @@ Snap and Flatpak need their own services and are not supported. If a package has
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/img/deb-galculator.png" alt="Galculator · .deb"><br><b>Galculator · .deb</b></td>
-<td width="33%" valign="top"><img src="docs/img/deb-gnome-mines.png" alt="GNOME Mines · .deb"><br><b>GNOME Mines · .deb</b></td>
-<td width="33%" valign="top"><img src="docs/img/appimage-lite-xl.png" alt="Lite XL · .AppImage"><br><b>Lite XL · .AppImage</b></td>
+<td width="50%" valign="top"><img src="docs/img/pistream.png" alt="PiStream · .rpm"><br><b>PiStream · .rpm</b></td>
+<td width="50%" valign="top"><img src="docs/img/keyscribe.png" alt="KeyScribe · .deb"><br><b>KeyScribe · .deb</b></td>
 </tr>
 </table>
 
-These packages were downloaded from Ubuntu and GitHub and started by Testbench without installation. The pictures were taken on Ubuntu 24.04 with a stand-in for `wsl.exe`.
+[PiStream](https://github.com/d9911/PiStream) computes digits of π, [KeyScribe](https://github.com/d9911/KeyScribe) types text with real key presses. Testbench started all five Linux packages of PiStream and the DEB of KeyScribe without installing them. The pictures were taken on Ubuntu 24.04 with a stand-in for `wsl.exe`. HallJoy was checked on Windows 11 with a real USB keyboard.
 
 ## 🧠 How it works
 
@@ -109,7 +110,7 @@ One press of a Hall effect keyboard, read inside WSL by [HallJoy](https://github
 
 ## 🧩 Settings for your project
 
-Put `testbench.json` in the project folder and run `.\Start.cmd ..\my-project`. Paths in it start at that folder, and `*` picks the newest file. Testbench shows these settings and asks before it runs them.
+Put `testbench.json` in the project folder and run `.\command\Start.cmd ..\my-project`. Paths in it start at that folder, and `*` picks the newest file. Testbench shows these settings and asks before it runs them.
 
 ```json
 {
@@ -134,13 +135,13 @@ Put `testbench.json` in the project folder and run `.\Start.cmd ..\my-project`. 
 | `packages` | packages to install with apt | `["libgtk-3-0"]` |
 | `logs` | files to collect after the run | `["~/.config/tool/*.log"]` |
 
-Settings that belong only to your computer go to `apps\local\name.json` and start with `.\Start.cmd name`. That folder is not in Git. Full example: [apps/halljoy.json](apps/halljoy.json).
+Settings that belong only to your computer go to `app\profiles\local\name.json` and start with `.\command\Start.cmd name`. That folder is not in Git. Full example: [app/profiles/halljoy.json](app/profiles/halljoy.json).
 
 ## ✅ Automatic check
 
 ```powershell
 $env:WSL_TESTBENCH_NO_PAUSE = 1
-.\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
+.\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
 The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages.
@@ -153,10 +154,11 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 
 ## 💡 Good to know
 
-- ⌨️ While a USB device is in Linux, it does not work in Windows. If it is your only keyboard, close the application with the mouse. `ReturnUsb.cmd` or reconnecting the cable also brings it back.
+- ⌨️ While a USB device is in Linux, it does not work in Windows. If it is your only keyboard, close the application with the mouse. `command\ReturnUsb.cmd` or reconnecting the cable also brings it back.
 - 🛡️ This is not a sandbox. The application can read your Windows drives through `/mnt`, so run only files you trust.
 - 🖥️ WSL has no full desktop, tray or usual GPU drivers, and USB travels over a virtual network. Do not measure latency here.
 - 🔁 If the WSL screen itself restarts, Testbench says so and starts the application once more.
+- 🌐 If Linux has no internet access, for example because of a firewall or a VPN, Testbench offers to download the missing packages through Windows.
 - 🔏 Logs can contain private data. Read them before you share them.
 - 🌍 Messages are in English and Russian.
 
@@ -164,27 +166,27 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 
 | Technology | What it does here | Where |
 | --- | --- | --- |
-| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | menus, USB, WSL settings; works with the version built into Windows | [src/testbench.ps1](src/testbench.ps1) |
-| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | unpacks and starts the application, collects logs | [src/linux/testbench.sh](src/linux/testbench.sh) |
-| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | Linux with a real kernel and windows inside Windows | [src/testbench.ps1](src/testbench.ps1) |
-| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | gives a USB device from Windows to Linux | [src/testbench.ps1](src/testbench.ps1) |
-| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | shows package files to one program without installing them | [src/linux/testbench.sh](src/linux/testbench.sh) |
-| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | settings of applications and projects | [apps/halljoy.json](apps/halljoy.json) |
+| <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-2D5FA8?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1bDcgNy03IDdNMTMgMTloNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | menus, USB, WSL settings; works with the version built into Windows | [app/windows/testbench.ps1](app/windows/testbench.ps1) |
+| <img alt="Bash" src="https://img.shields.io/badge/Bash-2E7D4F?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"> | unpacks and starts the application, collects logs | [app/linux/testbench.sh](app/linux/testbench.sh) |
+| <img alt="WSL 2" src="https://img.shields.io/badge/WSL%202-0D3B45?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyA1aDE4djEzSDN6TTMgOWgxOE03IDEzbDIgMS41MDAtMiAxLjUwMCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white"> | Linux with a real kernel and windows inside Windows | [app/windows/testbench.ps1](app/windows/testbench.ps1) |
+| <img alt="usbipd-win" src="https://img.shields.io/badge/usbipd--win-B8560F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjFWNE05IDdsMy00IDMgNE0xMiAxN2wtNS0zdi0zTTEyIDE0bDUtM1Y4Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | gives a USB device from Windows to Linux | [app/windows/testbench.ps1](app/windows/testbench.ps1) |
+| <img alt="OverlayFS" src="https://img.shields.io/badge/OverlayFS-7A3B8F?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM2w5IDUtOSA1LTktNXpNMyAxM2w5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white"> | shows package files to one program without installing them | [app/linux/overlay.sh](app/linux/overlay.sh) |
+| <img alt="JSON" src="https://img.shields.io/badge/JSON-4B5563?style=for-the-badge&amp;logo=json&amp;logoColor=white"> | settings of applications and projects | [app/profiles/halljoy.json](app/profiles/halljoy.json) |
 
 ## 🗂️ Structure
 
 | Where | What it does here |
 | --- | --- |
-| [Start.cmd](Start.cmd) | start here, or drop a file on it |
-| [ReturnUsb.cmd](ReturnUsb.cmd) | brings all USB devices back |
-| [src/testbench.ps1](src/testbench.ps1) | the Windows part |
-| [src/cleanup.ps1](src/cleanup.ps1) | returns the device when the window is closed |
-| [src/linux/testbench.sh](src/linux/testbench.sh) | the Linux part |
-| [src/lang](src/lang) | messages in English and Russian |
-| [apps](apps) | examples of settings |
-| [tests/run.sh](tests/run.sh) | 30 checks |
+| [command](command) | start, return USB devices, build, check |
+| [app/windows](app/windows) | the Windows part: menus, USB, WSL settings |
+| [app/linux](app/linux) | the Linux part: unpacking, access, logs |
+| [app/profiles](app/profiles) | settings of applications |
+| [docs](docs) | this text in other languages, pictures |
+| [tools](tools) | packing and 34 checks |
+| `build` | results of runs and the ZIP, not in Git |
+| [Makefile](Makefile) | short names for the commands: `make help` |
 
-`tests/run.sh` runs on Linux with stand-ins for `wsl.exe` and `usbipd`. It needs PowerShell 7, Python 3 and `dpkg-deb`, no USB devices.
+`sh command/Check.command` runs on Linux with stand-ins for `wsl.exe` and `usbipd`. It needs PowerShell 7, Python 3 and `dpkg-deb`, no USB devices.
 
 ## 👤 Author and licence
 
