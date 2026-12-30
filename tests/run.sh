@@ -76,6 +76,19 @@ check 'profile arguments are passed literally' 'has "hello a \$(id) '"'"'b'"'"'"
 check 'profile logs and the report are collected' '[[ -f $(echo "$work"/runs/*/logs/"a b.log") && $(cat "$work"/runs/*/report.txt) == "hello --version" ]]'
 check 'the USB device is attached and returned' 'grep -q "attach --wsl --busid 7-2" "$CALLS" && [[ $(grep usbipd "$CALLS" | tail -1) == "usbipd detach --busid 7-2" ]]'
 
+mkdir -p "$HOME/.old" "$HOME/one" "$HOME/two"; echo old >"$HOME/.old/stale.log"; touch -d yesterday "$HOME/.old/stale.log"
+printf '#!/bin/sh\necho 1 >~/one/x.log\necho 2 >~/two/x.log\n' >"$work/files/logs.sh"
+echo "{\"app\": \"$work/files/logs.sh\", \"logs\": [\"~/.old/*.log\", \"~/one/*.log\", \"~/two/*.log\"]}" >"$work/apps/local/logs.json"
+bench logs -NoUsb -Yes
+check 'old logs are skipped and equal names are kept' 'has "Skipped, not from this run" && [[ $(cd "$work"/runs/*/logs && echo * && cat *) == $'"'"'2-x.log x.log\n2\n1'"'"' ]]'
+
+export SCREEN_SOCKET="$work/screen"; touch "$SCREEN_SOCKET"
+printf '#!/bin/sh\n[ -e ~/second ] && exit 0\ntouch ~/second\nrm "$SCREEN_SOCKET"; sleep 1; touch "$SCREEN_SOCKET"\nexit 1\n' >"$work/files/screen.sh"
+bench "$work/files/screen.sh" -NoUsb -Yes
+check 'a restarted WSL screen is named and the application starts again' '((code == 0)) && has "Not an application error" && [[ $(result) == *result=PASS*attempts=2* ]]'
+bench -Command 'exit 3' -NoUsb -Yes
+check 'an ordinary failure is not repeated' '[[ $(result) == *result=FAIL*attempts=1* ]]'
+
 USBIPD_EXIT=1 bench demo -Yes
 check 'a refused USB device stops the run' '((code == 1)) && [[ ! -f $(echo "$work"/runs/*/app.log) ]]'
 check 'only the chosen device is opened, disks are not' '[[ $(bash "$work/src/linux/testbench.sh" nodes 3151:5030 | sort | tr "\n" " ") == "/dev/bus/usb/001/002 /dev/hidraw0 " ]]'

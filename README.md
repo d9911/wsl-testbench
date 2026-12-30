@@ -70,7 +70,11 @@ That folder stays out of Git. [apps/halljoy.json](apps/halljoy.json) is a full e
 ## Results
 
 Each run has a folder in `runs`: `result.txt`, `app.log`, `report.txt` and `logs`.
-Logs can contain private data, so read them before you share them.
+Logs left from earlier runs are skipped. They can contain private data, so read them
+before you share them.
+
+If the WSL screen itself restarts, the application loses its window. Testbench says so,
+starts the application once more and keeps the WSL screen logs (`wsl-weston.log`).
 
 ## What it changes
 

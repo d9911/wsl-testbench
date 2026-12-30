@@ -15,6 +15,7 @@ load_job() {
     # shellcheck disable=SC1090
     source "$1"
     out=$(cd "$(dirname "$1")" && pwd)
+    folder=${XDG_CACHE_HOME:-$HOME/.cache}/wsl-testbench/$name
 }
 
 prepare() {
@@ -125,14 +126,12 @@ find_entry() {
 # Sets "start" to the command line. Files run from the Linux disk: it is faster
 # than a Windows drive and keeps the original untouched.
 stage() {
-    local source folder copy
+    local source copy
     if [[ -n $command ]]; then start=(bash -c "$command"); return; fi
     source=$app
     [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
     [[ -f $source ]] || { say "File not found: $app"; return 1; }
-    folder=${XDG_CACHE_HOME:-$HOME/.cache}/wsl-testbench/$name
     copy=$folder/${source##*/}
-    mkdir -p "$folder" || return 1
     cmp -s "$source" "$copy" || cp "$source" "$copy" || return 1
     case ${copy,,} in
         *.tar | *.tar.* | *.tgz | *.txz | *.zip | *.deb)
@@ -179,21 +178,44 @@ OPEN
     chmod +x "$1/xdg-open"
 }
 
+# The Wayland socket of WSL. A new one means that the WSL screen restarted.
+screen_id() { stat -Lc '%i %Y' "${SCREEN_SOCKET:-/mnt/wslg/runtime-dir/wayland-0}" 2>/dev/null; }
+
+# An application cannot survive the loss of its screen, so this is not its fault.
+screen_lost() {
+    [[ $(screen_id) != "$screen" ]] ||
+        grep -qE 'Broken pipe \(os error 32\)|Lost connection to Wayland|The Wayland connection broke|connection to .* broken' "$out/app.log"
+}
+
+wait_for_screen() {
+    local waited
+    for ((waited = 0; waited < 20; waited++)); do
+        sleep 1
+        [[ -n $(screen_id) ]] && { sleep 2; return; }
+    done
+    return 1
+}
+
 collect() {
-    local pattern file
+    local pattern file target number
     for pattern in ${logs[@]+"${logs[@]}"}; do
         # shellcheck disable=SC2088
         [[ $pattern == '~/'* ]] && pattern=$HOME/${pattern#\~/}
         while IFS= read -r file; do
             [[ -f $file && -s $file ]] || continue
-            mkdir -p "$out/logs" && cp "$file" "$out/logs/" && say "Log: logs/${file##*/}"
+            if [[ ! $file -nt $folder/started ]]; then say "Skipped, not from this run: $file"; continue; fi
+            target=${file##*/}
+            number=2
+            while [[ -e $out/logs/$target ]]; do target=$number-${file##*/}; number=$((number + 1)); done
+            mkdir -p "$out/logs" && cp "$file" "$out/logs/$target" && say "Log: logs/$target ($file)"
         done < <(compgen -G "$pattern")
     done
 }
 
 run() {
-    local start=() tools pid status verdict waited=0
+    local start=() tools pid='' status='' verdict='' reason='' screen attempt file
     say "$$" >"$out/pid"
+    mkdir -p "$folder" && touch "$folder/started" || return 1
     find_screen
     if ! stage; then
         rm -f "$out/pid"
@@ -206,12 +228,42 @@ run() {
         timeout 30 "${start[@]}" "${report[@]}" >"$out/report.txt" 2>&1
         cat "$out/report.txt"
     fi
-    say "Starting $name"
+    trap 'kill -TERM -- "-$pid" 2>/dev/null; closing=1' INT TERM HUP
+    closing=0
+    for attempt in 1 2; do
+        screen=$(screen_id)
+        say "Starting $name"
+        launch
+        [[ $verdict == FAIL && $closing == 0 ]] && screen_lost || break
+        reason='the WSL screen closed or restarted'
+        say "Not an application error: $reason."
+        ((attempt == 1)) && wait_for_screen || break
+        say 'Trying once more.'
+        reason=''
+    done
+    trap - INT TERM HUP
+    rm -f "$out/pid"
+    rm -rf "$tools"
+    collect
+    if [[ $verdict == FAIL ]]; then
+        for file in weston.log stderr.log; do
+            [[ -r /mnt/wslg/$file ]] && tail -n 200 "/mnt/wslg/$file" >"$out/wsl-$file"
+        done
+    fi
+    printf 'result=%s\nexit=%s\nreason=%s\nattempts=%s\nusb=%s\nsystem=%s\n' \
+        "$verdict" "$status" "$reason" "$attempt" "${usb:-none}" "$(uname -rm)" >"$out/result.txt"
+    say "Result: $verdict (exit: $status)${reason:+, $reason}"
+    [[ $verdict == PASS ]]
+}
+
+# One start. Sets "verdict" and "status" for run().
+launch() {
+    local waited=0
+    verdict='' status=''
     # Its own process group: closing the console must end every child process.
-    setsid "${start[@]}" ${args[@]+"${args[@]}"} > >(tee "$out/app.log") 2>&1 &
+    setsid "${start[@]}" ${args[@]+"${args[@]}"} > >(tee -a "$out/app.log") 2>&1 &
     pid=$!
     say "-$pid" >>"$out/pid"
-    trap 'kill -TERM -- "-$pid" 2>/dev/null' INT TERM HUP
     if ((smoke > 0)); then
         while ((waited < smoke * 5)) && kill -0 "$pid" 2>/dev/null; do sleep 0.2; waited=$((waited + 1)); done
         if kill -0 "$pid" 2>/dev/null; then
@@ -220,20 +272,13 @@ run() {
             wait "$pid" 2>/dev/null
         fi
     fi
-    if [[ -z ${verdict:-} ]]; then
+    if [[ -z $verdict ]]; then
         wait "$pid"
         status=$?
         verdict=FAIL
         ((status == 0)) && verdict=PASS
     fi
-    trap - INT TERM HUP
-    rm -f "$out/pid"
-    rm -rf "$tools"
     sleep 0.3
-    collect
-    printf 'result=%s\nexit=%s\nusb=%s\nsystem=%s\n' "$verdict" "$status" "${usb:-none}" "$(uname -rm)" >"$out/result.txt"
-    say "Result: $verdict (exit: $status)"
-    [[ $verdict == PASS ]]
 }
 
 stop() {
