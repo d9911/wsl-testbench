@@ -50,6 +50,8 @@ winget install --exact dorssel.usbipd-win
 .\command\Start.cmd ..\my-project\build\tool.deb        # 상대 경로
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 장치 연결
 .\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 안의 명령
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # 폴더의 모든 패키지, 표 하나로 정리
+.\command\Start.cmd .\htop.deb -Terminal               # 콘솔 프로그램
 ```
 
 상대 경로는 현재 폴더를 기준으로 합니다. 폴더에 패키지가 여러 개면 최신 파일부터 목록으로 보여 줍니다.
@@ -60,8 +62,8 @@ winget install --exact dorssel.usbipd-win
 | --- | --- |
 | 📀 `.AppImage` | 그대로 실행합니다. FUSE나 libfuse2가 없으면 먼저 압축을 풉니다 |
 | 🟣 `.deb` | 설치 없이 실행합니다. 부족한 패키지를 알려 주고 설치할지 묻습니다 |
-| 🎩 `.rpm` | 설치 없이 실행하고 부족한 라이브러리를 알려 줍니다 |
-| 🏔️ `.pkg.tar.zst` | 설치 없이 실행하고 부족한 라이브러리를 알려 줍니다 |
+| 🎩 `.rpm` | 설치 없이 실행합니다. 부족한 패키지를 알려 주고 설치할지 묻습니다 |
+| 🏔️ `.pkg.tar.zst` | 설치 없이 실행합니다. 부족한 패키지를 알려 주고 설치할지 묻습니다 |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | 압축을 풀고 `.desktop` 파일에 있는 프로그램이나 압축 파일과 이름이 같은 프로그램을 시작합니다 |
 | ⚙️ 프로그램 또는 스크립트 | 그대로 실행합니다 |
 
@@ -134,6 +136,7 @@ flowchart LR
 | `modules` | 불러올 커널 모듈 | `["uinput"]` |
 | `packages` | apt로 설치할 패키지 | `["libgtk-3-0"]` |
 | `logs` | 실행 후 모을 파일 | `["~/.config/tool/*.log"]` |
+| `terminal` | 입력을 받는 콘솔 프로그램이면 `true` | `true` |
 
 내 컴퓨터에만 필요한 설정은 `app\profiles\local\name.json`에 두고 `.\command\Start.cmd name`으로 시작합니다. 이 폴더는 Git에 포함되지 않습니다. 전체 예: [app/profiles/halljoy.json](../app/profiles/halljoy.json)
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-성공하면 종료 코드가 0, 실패하면 1입니다. `-Yes`는 WSL 설정 변경과 패키지 설치를 포함한 모든 질문에 동의합니다.
+성공하면 종료 코드가 0, 실패하면 1입니다. `-Yes`는 WSL 설정 변경과 패키지 설치를 포함한 모든 질문에 동의합니다. 파일을 여러 개 지정하거나 폴더에 `-All`을 붙이면 마지막 표에서 무엇이 통과했는지 볼 수 있습니다. 실행 폴더의 `result.json`에는 스크립트에서 쓸 같은 내용이 들어 있습니다.
 
 ## 🔒 컴퓨터에서 바뀌는 것
 
 - **WSL 설정, 확인 후 변경.** Linux 창이 꺼져 있으면 `guiApplications=true`, 방화벽이 usbipd를 막으면 `networkingMode=mirrored`로 바꿉니다. 기존 `.wslconfig`는 옆에 보관합니다.
-- **Linux 패키지, 확인 후 설치.** DEB에 필요할 때만 설치합니다. `rpm2cpio` 같은 압축 해제 도구는 묻지 않고 설치합니다.
+- **Linux 패키지, 확인 후 설치.** 패키지에 부족할 때만 설치합니다. `rpm2cpio` 같은 압축 해제 도구는 묻지 않고 설치합니다.
 - **USB 공유.** Windows가 장치마다 한 번 관리자 권한을 요청합니다. 되돌리려면 `usbipd unbind --busid <id>`를 실행하세요.
 
 ## 💡 알아 두기
@@ -159,6 +162,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🖥️ WSL에는 완전한 데스크톱, 트레이, 일반적인 GPU 드라이버가 없고 USB는 가상 네트워크를 거칩니다. 여기서 지연 시간을 재지 마세요.
 - 🔁 WSL 화면 자체가 다시 시작되면 이를 알리고 앱을 한 번 더 실행합니다.
 - 🌐 방화벽이나 VPN 때문에 Linux에서 인터넷에 연결할 수 없으면 부족한 패키지를 Windows를 통해 내려받을지 묻습니다.
+- 🧹 결과와 패키지 사본은 지울 때까지 남습니다. `command\Clean.cmd`가 크기를 보여 주고 먼저 묻습니다.
 - 🔏 로그에는 개인 정보가 있을 수 있습니다. 공유하기 전에 확인하세요.
 - 🌍 메시지는 영어와 러시아어로 나옵니다.
 
@@ -177,12 +181,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 위치 | 하는 일 |
 | --- | --- |
-| [command](../command) | 시작, USB 장치 되돌리기, 묶기, 검사 |
+| [command](../command) | 시작, USB 장치 되돌리기, 정리, 묶기, 검사 |
 | [app/windows](../app/windows) | Windows 부분: 메뉴, USB, WSL 설정 |
 | [app/linux](../app/linux) | Linux 부분: 압축 해제, 접근 권한, 로그 |
 | [app/profiles](../app/profiles) | 앱 설정 |
 | [docs](../docs) | 다른 언어로 된 이 문서와 그림 |
-| [tools](../tools) | 묶기와 검사 34개 |
+| [tools](../tools) | 묶기와 검사 41개 |
 | `build` | 실행 결과와 ZIP, Git에는 포함되지 않음 |
 | [Makefile](../Makefile) | 명령의 짧은 이름: `make help` |
 

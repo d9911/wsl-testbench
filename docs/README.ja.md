@@ -50,6 +50,8 @@ winget install --exact dorssel.usbipd-win
 .\command\Start.cmd ..\my-project\build\tool.deb        # 相対パス
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # USB 機器を接続
 .\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 内のコマンド
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # フォルダー内の全パッケージ、結果は一つの表
+.\command\Start.cmd .\htop.deb -Terminal               # コンソールアプリ
 ```
 
 相対パスは現在のフォルダーが基準です。フォルダーに複数のパッケージがあるときは、新しい順に一覧を表示します。
@@ -60,8 +62,8 @@ winget install --exact dorssel.usbipd-win
 | --- | --- |
 | 📀 `.AppImage` | そのまま実行します。FUSE か libfuse2 がない場合は先に展開します |
 | 🟣 `.deb` | インストールせずに実行します。足りないパッケージを示し、インストールするか確認します |
-| 🎩 `.rpm` | インストールせずに実行し、足りないライブラリを示します |
-| 🏔️ `.pkg.tar.zst` | インストールせずに実行し、足りないライブラリを示します |
+| 🎩 `.rpm` | インストールせずに実行します。足りないパッケージを示し、インストールするか確認します |
+| 🏔️ `.pkg.tar.zst` | インストールせずに実行します。足りないパッケージを示し、インストールするか確認します |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | 展開して、`.desktop` ファイルにあるプログラム、またはアーカイブと同じ名前のプログラムを起動します |
 | ⚙️ プログラムまたはスクリプト | そのまま実行します |
 
@@ -134,6 +136,7 @@ flowchart LR
 | `modules` | 読み込むカーネルモジュール | `["uinput"]` |
 | `packages` | apt で入れるパッケージ | `["libgtk-3-0"]` |
 | `logs` | 実行後に集めるファイル | `["~/.config/tool/*.log"]` |
+| `terminal` | 入力を求めるコンソールアプリでは `true` | `true` |
 
 自分のパソコンだけの設定は `app\profiles\local\name.json` に置き、`.\command\Start.cmd name` で起動します。このフォルダーは Git に入りません。完全な例: [app/profiles/halljoy.json](../app/profiles/halljoy.json)
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-終了コードは成功なら 0、失敗なら 1 です。`-Yes` は、WSL の設定変更やパッケージのインストールを含むすべての質問に同意します。
+終了コードは成功なら 0、失敗なら 1 です。`-Yes` は、WSL の設定変更やパッケージのインストールを含むすべての質問に同意します。複数のファイルを指定するか、フォルダーに `-All` を付けると、最後の表でどれが合格したか分かります。実行ごとのフォルダーにある `result.json` には、スクリプト用に同じ内容が入っています。
 
 ## 🔒 パソコンに加える変更
 
 - **WSL の設定（確認後）。** Linux のウィンドウが無効なら `guiApplications=true`、ファイアウォールが usbipd を遮るなら `networkingMode=mirrored` にします。元の `.wslconfig` は隣に残します。
-- **Linux のパッケージ（確認後）。** DEB が必要とする場合に入れます。`rpm2cpio` などの展開ツールは確認なしで入れます。
+- **Linux のパッケージ（確認後）。** パッケージに足りない場合に入れます。`rpm2cpio` などの展開ツールは確認なしで入れます。
 - **USB の共有。** 機器ごとに一度だけ管理者権限を求められます。元に戻すには `usbipd unbind --busid <id>` を実行します。
 
 ## 💡 知っておきたいこと
@@ -159,6 +162,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🖥️ WSL には完全なデスクトップ、トレイ、通常の GPU ドライバーがなく、USB は仮想ネットワークを通ります。ここで遅延を測らないでください。
 - 🔁 WSL の画面そのものが再起動した場合は、その旨を表示し、アプリをもう一度だけ起動します。
 - 🌐 ファイアウォールや VPN などで Linux からインターネットに接続できない場合は、足りないパッケージを Windows 経由でダウンロードするか確認します。
+- 🧹 結果とパッケージのコピーは削除するまで残ります。`command\Clean.cmd` がサイズを表示し、確認してから削除します。
 - 🔏 ログには個人的な情報が含まれることがあります。共有する前に確認してください。
 - 🌍 メッセージは英語とロシア語です。
 
@@ -177,12 +181,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 場所 | 役割 |
 | --- | --- |
-| [command](../command) | 起動、USB 機器の返却、パッケージ作成、チェック |
+| [command](../command) | 起動、USB 機器の返却、掃除、パッケージ作成、チェック |
 | [app/windows](../app/windows) | Windows 側: メニュー、USB、WSL の設定 |
 | [app/linux](../app/linux) | Linux 側: 展開、アクセス許可、ログ |
 | [app/profiles](../app/profiles) | アプリの設定 |
 | [docs](../docs) | ほかの言語版と画像 |
-| [tools](../tools) | パッケージ作成と 34 項目のチェック |
+| [tools](../tools) | パッケージ作成と 41 項目のチェック |
 | `build` | 実行結果と ZIP。Git には入りません |
 | [Makefile](../Makefile) | コマンドの短い名前: `make help` |
 

@@ -12,9 +12,11 @@ flowchart TD
         Main["testbench.ps1<br/>order of the steps"]
         Main --> Job["job.ps1<br/>file, folder or profile"]
         Main --> Usb["usb.ps1<br/>choice of the device"]
+        Main --> Packages["packages.ps1<br/>questions about packages"]
+        Main --> Runs["runs.ps1<br/>several files, cleaning"]
         Main --> Wsl["wsl.ps1<br/>WSL commands and .wslconfig"]
         Main -. hidden process .-> Cleanup["cleanup.ps1<br/>after the window closes"]
-        Main -. hidden process .-> Download["download.ps1<br/>packages through Windows"]
+        Packages -. hidden process .-> Download["download.ps1<br/>packages through Windows"]
         Main --> Lang["lang/<br/>messages"]
     end
 
@@ -31,7 +33,7 @@ flowchart TD
 
     Usb --> Usbipd["usbipd-win"]
     Cleanup --> Usbipd
-    Bash --> Result["build/runs: result.txt, app.log, logs"]
+    Bash --> Result["build/runs: result.txt, result.json, app.log, logs"]
 ```
 
 Where to change what:
@@ -40,6 +42,7 @@ Where to change what:
 | --- | --- |
 | A new profile key | `$known` in `Read-ProfileFile` and the lists in `Write-Job` (`job.ps1`), then `load_job` (`testbench.sh`) |
 | A new file type | `stage` in `unpack.sh`, the filter in `Select-FileIn` (`job.ps1`) and, if it needs a tool, `unpackers` in `install.sh` |
+| A field of the result | `write_result` in `testbench.sh`; `result.json` keeps the old fields |
 | A message of the Windows half | both `app/windows/lang/Strings.psd1` and `app/windows/lang/ru/Strings.psd1` |
 
 ## Rules

@@ -2,6 +2,15 @@
 
 The text of a version becomes the description of its release on GitHub.
 
+## 0.0.2
+
+- Several files in one start, or every package of a folder with `-All`. A table at the end shows which of them passed.
+- `-Terminal` starts console applications that ask questions or draw in the console. A package that asks for a terminal in its `.desktop` file gets it by itself.
+- Names the packages with missing libraries for RPM, Arch packages and archives too, and offers to install them.
+- `result.json` for scripts, next to `result.txt`.
+- `command\Clean.cmd` shows how much space old results and copies of packages take and deletes them after a question.
+- A mistyped option is reported.
+
 ## 0.0.1
 
 The first release. Runs Linux applications on Windows through WSL 2.

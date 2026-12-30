@@ -2,6 +2,7 @@
 # Linux half of WSL Testbench. testbench.ps1 writes the job file and calls:
 #   prepare JOB        (root) install listed packages, load kernel modules
 #   needs JOB          print the packages that a .deb asks for and Linux lacks
+#   libraries JOB      print the packages with libraries that an RPM or an archive lacks
 #   offline JOB        print the package servers if packages are missing and Linux
 #                      cannot reach the servers
 #   port               print the state of the usbipd port as seen from Linux
@@ -9,8 +10,12 @@
 #   grant JOB USER     (root) give USER the attached device and listed nodes
 #   run JOB            start the application, collect logs, write result.txt
 #   stop JOB           end an application whose console window was closed
+#   space              print the size of the copies that earlier runs left
+#   clean              delete these copies
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/wsl-testbench
 
 say() { printf '%s\n' "$*"; }
 
@@ -22,12 +27,12 @@ done
 # The fields of a job file. The other parts of this script read them too.
 # shellcheck disable=SC2034
 load_job() {
-    name=app app='' command='' entry='' usb='' smoke=0 proxy='' offline=''
+    name=app app='' command='' entry='' usb='' smoke=0 proxy='' offline='' terminal=''
     args=() report=() access=() modules=() packages=() logs=()
     # shellcheck disable=SC1090
     source "$1"
     out=$(cd "$(dirname "$1")" && pwd)
-    folder=${XDG_CACHE_HOME:-$HOME/.cache}/wsl-testbench/$name
+    folder=$cache/$name
 }
 
 find_screen() {
@@ -90,14 +95,38 @@ collect() {
     done
 }
 
+# Text for JSON: quotes, backslashes and control characters are escaped.
+json() {
+    local text=$1
+    text=${text//\\/\\\\}
+    text=${text//\"/\\\"}
+    text=${text//$'\n'/\\n}
+    text=${text//$'\t'/\\t}
+    printf '"%s"' "${text//[$'\001'-$'\037']/}"
+}
+
+# result.txt is for people, result.json for scripts. Both have the same facts.
+write_result() {
+    local code=null device=null system
+    system=$(uname -rm)
+    [[ $status =~ ^[0-9]+$ ]] && code=$status
+    [[ -n $usb ]] && device=$(json "$usb")
+    printf 'result=%s\nexit=%s\nreason=%s\nattempts=%s\nusb=%s\nsystem=%s\n' \
+        "$verdict" "$status" "$reason" "$attempt" "${usb:-none}" "$system" >"$out/result.txt"
+    printf '{\n  "format": 1,\n  "name": %s,\n  "app": %s,\n  "result": "%s",\n  "exit": %s,\n  "stillRunning": %s,\n  "reason": %s,\n  "attempts": %s,\n  "seconds": %s,\n  "usb": %s,\n  "system": %s\n}\n' \
+        "$(json "$name")" "$(json "${app:-$command}")" "$verdict" "$code" "$([[ $status == running ]] && echo true || echo false)" \
+        "$(json "$reason")" "$attempt" "$SECONDS" "$device" "$(json "$system")" >"$out/result.json"
+}
+
 run() {
-    local start=() tools pid='' status='' verdict='' reason='' screen attempt file
+    local start=() tools pid='' status='' verdict='' reason='' screen attempt=0 file
     say "$$" >"$out/pid"
     mkdir -p "$folder" && touch "$folder/started" || return 1
     find_screen
     if ! stage; then
         rm -f "$out/pid"
-        printf 'result=FAIL\nreason=not started\n' >"$out/result.txt"
+        verdict=FAIL reason='not started'
+        write_result
         return 1
     fi
     tools=$(mktemp -d) && write_opener "$tools"
@@ -128,8 +157,7 @@ run() {
             [[ -r /mnt/wslg/$file ]] && tail -n 200 "/mnt/wslg/$file" >"$out/wsl-$file"
         done
     fi
-    printf 'result=%s\nexit=%s\nreason=%s\nattempts=%s\nusb=%s\nsystem=%s\n' \
-        "$verdict" "$status" "$reason" "$attempt" "${usb:-none}" "$(uname -rm)" >"$out/result.txt"
+    write_result
     say "Result: $verdict (exit: $status)${reason:+, $reason}"
     [[ $verdict == PASS ]]
 }
@@ -138,6 +166,7 @@ run() {
 launch() {
     local waited=0
     verdict='' status=''
+    if [[ -n $terminal && $smoke == 0 && -t 0 ]] && command -v script >/dev/null; then launch_in_terminal; return; fi
     # Its own process group: closing the console must end every child process.
     setsid "${start[@]}" ${args[@]+"${args[@]}"} > >(tee -a "$out/app.log") 2>&1 &
     pid=$!
@@ -159,6 +188,18 @@ launch() {
     sleep 0.3
 }
 
+# For applications that ask questions or draw in the console. "script" gives them
+# a terminal of their own and still writes the log.
+launch_in_terminal() {
+    # shellcheck disable=SC2016
+    SHELL=/bin/bash script -qefa "$out/app.log" \
+        -c "exec $(printf '%q ' bash -c 'echo "-$$" >>"$0"; exec "$@"' "$out/pid" "${start[@]}" ${args[@]+"${args[@]}"})"
+    status=$?
+    sed -i '/^Script \(started\|done\) on /d' "$out/app.log"
+    verdict=FAIL
+    ((status == 0)) && verdict=PASS
+}
+
 stop() {
     local pid
     # First line: this script. Second line: the process group of the application.
@@ -173,10 +214,13 @@ case ${1:-} in
     prepare) load_job "$2"; prepare ;;
     offline) load_job "$2"; offline ;;
     port) port ;;
+    libraries) load_job "$2"; libraries ;;
     needs) load_job "$2"; needs ;;
     nodes) usb_nodes "$2" ;;
     grant) load_job "$2"; grant "$3" ;;
     run) load_job "$2"; run ;;
     stop) load_job "$2"; stop ;;
-    *) say "Usage: $0 prepare|needs|offline|port|nodes|grant|run|stop"; exit 2 ;;
+    space) if [[ -d $cache ]]; then du -sk "$cache" | cut -f1; else say 0; fi ;;
+    clean) if [[ -d $cache ]]; then chmod -R u+w "$cache" && rm -rf "$cache"; fi ;;
+    *) say "Usage: $0 prepare|needs|libraries|offline|port|nodes|grant|run|stop|space|clean"; exit 2 ;;
 esac

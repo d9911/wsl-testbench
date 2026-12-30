@@ -50,6 +50,8 @@ winget install --exact dorssel.usbipd-win
 .\command\Start.cmd ..\my-project\build\tool.deb        # 相对路径
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # 连接 USB 设备
 .\command\Start.cmd -Command "glxgears" -NoUsb          # WSL 中的命令
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # 测试文件夹中的所有软件包，汇总成一张表
+.\command\Start.cmd .\htop.deb -Terminal               # 控制台程序
 ```
 
 相对路径从当前文件夹开始。如果文件夹中有多个软件包，Testbench 会列出它们，最新的排在最前。
@@ -60,8 +62,8 @@ winget install --exact dorssel.usbipd-win
 | --- | --- |
 | 📀 `.AppImage` | 直接运行。如果缺少 FUSE 或 libfuse2，会先解包 |
 | 🟣 `.deb` | 无需安装即可运行。Testbench 会列出缺少的软件包，并询问是否安装 |
-| 🎩 `.rpm` | 无需安装即可运行，并列出缺少的库 |
-| 🏔️ `.pkg.tar.zst` | 无需安装即可运行，并列出缺少的库 |
+| 🎩 `.rpm` | 无需安装即可运行。Testbench 会列出缺少的软件包，并询问是否安装 |
+| 🏔️ `.pkg.tar.zst` | 无需安装即可运行。Testbench 会列出缺少的软件包，并询问是否安装 |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | 解包后启动 `.desktop` 文件指定的程序，或与压缩包同名的程序 |
 | ⚙️ 程序或脚本 | 直接运行 |
 
@@ -134,6 +136,7 @@ flowchart LR
 | `modules` | 要加载的内核模块 | `["uinput"]` |
 | `packages` | 用 apt 安装的软件包 | `["libgtk-3-0"]` |
 | `logs` | 运行后要收集的文件 | `["~/.config/tool/*.log"]` |
+| `terminal` | 控制台程序需要输入时设为 `true` | `true` |
 
 只适用于你自己电脑的设置放在 `app\profiles\local\name.json`，用 `.\command\Start.cmd name` 启动。该文件夹不会进入 Git。完整示例：[app/profiles/halljoy.json](../app/profiles/halljoy.json)。
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-成功时退出代码为 0，失败时为 1。`-Yes` 会同意所有问题，包括更改 WSL 设置和安装软件包。
+成功时退出代码为 0，失败时为 1。`-Yes` 会同意所有问题，包括更改 WSL 设置和安装软件包。可以指定多个文件，或对文件夹加上 `-All`：最后的表格会显示哪些通过。运行文件夹中的 `result.json` 为脚本提供相同的信息。
 
 ## 🔒 会对电脑做哪些更改
 
 - **WSL 设置，会先询问。** Linux 窗口被关闭时设置 `guiApplications=true`，防火墙阻止 usbipd 时设置 `networkingMode=mirrored`。旧的 `.wslconfig` 会保留在旁边。
-- **Linux 中的软件包，会先询问，** 仅在 DEB 需要时安装。`rpm2cpio` 这类解包工具会直接安装，不再询问。
+- **Linux 中的软件包，会先询问，** 仅在软件包缺少它们时安装。`rpm2cpio` 这类解包工具会直接安装，不再询问。
 - **USB 共享。** 每台设备 Windows 只要求一次管理员权限。撤销命令：`usbipd unbind --busid <id>`。
 
 ## 💡 须知
@@ -159,6 +162,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 - 🖥️ WSL 没有完整的桌面、托盘和常规显卡驱动，USB 也要经过虚拟网络。不要在这里测量延迟。
 - 🔁 如果 WSL 的屏幕本身重启，Testbench 会说明情况，并再启动一次应用。
 - 🌐 如果 Linux 无法访问互联网（例如被防火墙或 VPN 阻止），Testbench 会询问是否通过 Windows 下载缺少的软件包。
+- 🧹 结果和软件包副本会一直保留，直到你删除：`command\Clean.cmd` 会显示占用空间并先询问。
 - 🔏 日志可能包含隐私数据，分享前请先查看。
 - 🌍 程序消息提供英语和俄语。
 
@@ -177,12 +181,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 | 位置 | 用途 |
 | --- | --- |
-| [command](../command) | 启动、归还 USB 设备、打包、检查 |
+| [command](../command) | 启动、归还 USB 设备、清理、打包、检查 |
 | [app/windows](../app/windows) | Windows 部分：菜单、USB、WSL 设置 |
 | [app/linux](../app/linux) | Linux 部分：解包、访问权限、日志 |
 | [app/profiles](../app/profiles) | 应用设置 |
 | [docs](../docs) | 本文的其他语言版本和图片 |
-| [tools](../tools) | 打包和 34 项检查 |
+| [tools](../tools) | 打包和 41 项检查 |
 | `build` | 运行结果和 ZIP，不进入 Git |
 | [Makefile](../Makefile) | 命令的简短名称：`make help` |
 

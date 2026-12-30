@@ -50,6 +50,8 @@ Déposez un fichier ou un dossier sur `command\Start.cmd`, ouvrez-le et choisiss
 .\command\Start.cmd ..\my-project\build\tool.deb        # chemin relatif
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # avec un périphérique USB
 .\command\Start.cmd -Command "glxgears" -NoUsb          # une commande dans WSL
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # tous les paquets d’un dossier, un tableau
+.\command\Start.cmd .\htop.deb -Terminal               # une application console
 ```
 
 Les chemins relatifs partent du dossier courant. Si un dossier contient plusieurs paquets, Testbench les affiche en commençant par le plus récent.
@@ -60,8 +62,8 @@ Les chemins relatifs partent du dossier courant. Si un dossier contient plusieur
 | --- | --- |
 | 📀 `.AppImage` | S’exécute tel quel. Si FUSE ou libfuse2 manque, il est d’abord décompressé |
 | 🟣 `.deb` | S’exécute sans installation. Testbench indique les paquets manquants et propose de les installer |
-| 🎩 `.rpm` | S’exécute sans installation, les bibliothèques manquantes sont indiquées |
-| 🏔️ `.pkg.tar.zst` | S’exécute sans installation, les bibliothèques manquantes sont indiquées |
+| 🎩 `.rpm` | S’exécute sans installation. Testbench indique les paquets manquants et propose de les installer |
+| 🏔️ `.pkg.tar.zst` | S’exécute sans installation. Testbench indique les paquets manquants et propose de les installer |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | Est décompressé, puis le programme du fichier `.desktop` ou celui qui porte le nom de l’archive démarre |
 | ⚙️ Programme ou script | S’exécute tel quel |
 
@@ -134,6 +136,7 @@ Placez `testbench.json` dans le dossier du projet et lancez `.\command\Start.cmd
 | `modules` | modules du noyau à charger | `["uinput"]` |
 | `packages` | paquets à installer avec apt | `["libgtk-3-0"]` |
 | `logs` | fichiers à récupérer ensuite | `["~/.config/tool/*.log"]` |
+| `terminal` | `true` pour une application console qui pose des questions | `true` |
 
 Les réglages propres à votre ordinateur vont dans `app\profiles\local\nom.json` et se lancent avec `.\command\Start.cmd nom`. Ce dossier n’est pas dans Git. Exemple complet : [app/profiles/halljoy.json](../app/profiles/halljoy.json).
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte toutes les questions, y compris les changements des réglages WSL et l’installation de paquets.
+Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte toutes les questions, y compris les changements des réglages WSL et l’installation de paquets. Indiquez plusieurs fichiers ou ajoutez `-All` pour un dossier : un tableau final montre lesquels ont réussi. `result.json`, dans le dossier de l’exécution, contient les mêmes données pour les scripts.
 
 ## 🔒 Ce qui change sur votre ordinateur
 
 - **Les réglages de WSL, après une question.** `guiApplications=true` si les fenêtres Linux sont désactivées, `networkingMode=mirrored` si un pare-feu bloque usbipd. L’ancien `.wslconfig` est conservé à côté.
-- **Des paquets dans votre Linux, après une question,** quand un DEB en a besoin. Un outil de décompression comme `rpm2cpio` est installé sans question.
+- **Des paquets dans votre Linux, après une question,** quand il en manque à un paquet. Un outil de décompression comme `rpm2cpio` est installé sans question.
 - **Le partage USB.** Windows demande les droits d’administrateur une fois par périphérique. Pour annuler : `usbipd unbind --busid <id>`.
 
 ## 💡 Bon à savoir
@@ -159,6 +162,7 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 - 🖥️ WSL n’a ni bureau complet, ni zone de notification, ni pilotes graphiques habituels, et l’USB passe par un réseau virtuel. N’y mesurez pas la latence.
 - 🔁 Si l’écran de WSL redémarre, Testbench le signale et relance l’application une fois.
 - 🌐 Si Linux n’a pas accès à Internet, par exemple à cause d’un pare-feu ou d’un VPN, Testbench propose de télécharger les paquets manquants par Windows.
+- 🧹 Les résultats et les copies des paquets restent jusqu’à ce que vous les supprimiez : `command\Clean.cmd` affiche leur taille et demande avant.
 - 🔏 Les journaux peuvent contenir des données privées. Relisez-les avant de les partager.
 - 🌍 Les messages sont en anglais et en russe.
 
@@ -177,12 +181,12 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 
 | Où | Rôle |
 | --- | --- |
-| [command](../command) | lancer, ramener les périphériques USB, empaqueter, vérifier |
+| [command](../command) | lancer, ramener les périphériques USB, nettoyer, empaqueter, vérifier |
 | [app/windows](../app/windows) | la partie Windows : menus, USB, réglages WSL |
 | [app/linux](../app/linux) | la partie Linux : décompression, accès, journaux |
 | [app/profiles](../app/profiles) | réglages des applications |
 | [docs](../docs) | ce texte dans d’autres langues, images |
-| [tools](../tools) | empaquetage et 34 vérifications |
+| [tools](../tools) | empaquetage et 41 vérifications |
 | `build` | résultats des lancements et ZIP, hors de Git |
 | [Makefile](../Makefile) | noms courts des commandes : `make help` |
 

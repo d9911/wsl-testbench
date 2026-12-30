@@ -187,6 +187,49 @@ SERVER
     rm "$work/bin/timeout"; unset APT_CONFIG APT_FOLDER
 fi
 
+bench "$app" "$work/files/x.deb" "$work/files/no-such.deb" -NoUsb -Yes
+check 'several files end with a table and one exit code' '((code == 1)) && has "[3/3]" && grep -qx "PASS  it.s an app.sh" <<<"$text" && grep -qx "PASS  x.deb" <<<"$text" && has "FAIL  no-such.deb"'
+mkdir "$work/release"; cp "$work/files/x.deb" "$work/files/x.tar.gz" "$work/release/"
+bench "$work/release" -All -NoUsb -Yes
+check '-All runs every package of a folder' '((code == 0)) && has "[2/2]" && [[ $(ls "$work"/build/runs/*/result.json | wc -l) == 2 ]]'
+bench "$app" -Smke 15 -NoUsb -Yes
+check 'a mistyped option is reported' '((code == 1)) && has "Unknown option: -Smke"'
+bench -Command 'echo "a \"b\" \\"; exit 4' -NoUsb -Yes
+check 'result.json has the facts of the run' '[[ $(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d[\"result\"], d[\"exit\"], d[\"usb\"], d[\"app\"])" "$work"/build/runs/*/result.json) == '"'"'FAIL 4 None echo "a \"b\" \\"; exit 4'"'"' ]]'
+
+# A console application gets a terminal and the keyboard.
+printf '#!/bin/bash\n[[ -t 0 && -t 1 ]] || exit 7\nread -rp "Name? " name; echo "Hello, $name"\n' >"$work/files/ask.sh"
+rm -rf "$work/build"; text=$(python3 - "$pwsh" "$work" <<'ASK'
+import os, pty, sys, time
+pwsh, work = sys.argv[1:]
+pid, terminal = pty.fork()
+if pid == 0:
+    os.execvp(pwsh, [pwsh, '-NoProfile', '-File', work + '/app/windows/testbench.ps1', work + '/files/ask.sh', '-Terminal', '-NoUsb', '-Yes'])
+output, end = b'', time.time() + 60
+while time.time() < end:
+    try: part = os.read(terminal, 4096)
+    except OSError: break
+    if not part: break
+    output += part
+    if b'Name? ' in output and b'Hello' not in output and end: os.write(terminal, b'Denis\r'); output = output.replace(b'Name? ', b'')
+print(output.decode(errors='replace'))
+ASK
+)
+check 'a console application can ask questions' 'has "Hello, Denis" && [[ $(result) == *result=PASS* ]] && grep -q "Hello, Denis" "$work"/build/runs/*/app.log && ! grep -q "Script started" "$work"/build/runs/*/app.log'
+
+mkdir -p "$work/build/runs/20260101-000000-old" "$work/build/runs/keep"
+"$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" -Clean -Yes >"$work/text" 2>&1; code=$?; text=$(<"$work/text")
+check '-Clean deletes old runs and copies, nothing else' '((code == 0)) && has "Deleted." && [[ $(ls "$work/build/runs") == keep && ! -e $HOME/.cache/wsl-testbench ]]'
+
+mkdir -p "$work/bare/usr/bin" "$work/tools"
+printf '#!/usr/bin/env bash\necho "	libgtk-3.so.0 => not found"; echo "	libXtst.so.6 => not found"; echo "	libunknown.so.1 => not found"\n' >"$work/tools/ldd"
+printf '#!/usr/bin/env bash\n[[ $2 == libgtk-3-0t64 || $2 == libxtst6 ]] && echo "  Candidate: 1" || echo "  Candidate: (none)"\n' >"$work/tools/apt-cache"
+printf '#!/usr/bin/env bash\nexit 1\n' >"$work/tools/dpkg-query"
+chmod +x "$work/tools/"*; cp /bin/true "$work/bare/usr/bin/bare"; tar -czf "$work/files/bare.tar.gz" -C "$work/bare" usr
+echo "app='$work/files/bare.tar.gz'" >"$work/job.sh"
+text=$(PATH="$work/tools:$PATH" bash "$work/app/linux/testbench.sh" libraries "$work/job.sh")
+check 'missing libraries of an archive become package names' '[[ $text == "libgtk-3-0t64 libxtst6 " ]]'
+
 printf '[wsl2]\nmemory=4GB\nguiApplications=false\n\n[experimental]\nguiApplications=keep\n' >"$work/home/.wslconfig"
 bench "$app" -NoUsb -Yes
 check '.wslconfig changes one line and is backed up' '[[ $(cat "$work/home/.wslconfig") == $'"'"'[wsl2]\nguiApplications=true\nmemory=4GB\n\n[experimental]\nguiApplications=keep'"'"' ]] && grep -q "guiApplications=false" "$work"/home/.wslconfig.*.bak'

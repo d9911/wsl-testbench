@@ -9,13 +9,19 @@ of a profile from app\profiles. Relative paths start at the current folder.
 .EXAMPLE
 .\command\Start.cmd ..\my-project
 .EXAMPLE
+.\command\Start.cmd ..\my-project\build -All -NoUsb -Smoke 15 -Yes
+.EXAMPLE
+.\command\Start.cmd C:\Downloads\htop.deb -Terminal
+.EXAMPLE
+.\command\Start.cmd -Clean
+.EXAMPLE
 .\command\Start.cmd halljoy -Usb 3151:5030
 .EXAMPLE
 .\command\Start.cmd C:\Downloads\Tool.AppImage -NoUsb -Smoke 15 -Yes
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Position = 0)][string]$App,
+    [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$App,
     [string]$Command,
     [string]$Entry,
     [string[]]$Packages,
@@ -23,6 +29,9 @@ param(
     [switch]$NoUsb,
     [int]$Smoke = 0,
     [string]$Distro,
+    [switch]$All,
+    [switch]$Terminal,
+    [switch]$Clean,
     [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
@@ -30,7 +39,7 @@ Set-StrictMode -Version 2
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Import-LocalizedData -BindingVariable T -BaseDirectory (Join-Path $PSScriptRoot 'lang') -FileName 'Strings.psd1'
-foreach ($part in 'wsl', 'usb', 'job') { . (Join-Path $PSScriptRoot "$part.ps1") }
+foreach ($part in 'wsl', 'usb', 'job', 'packages', 'runs') { . (Join-Path $PSScriptRoot "$part.ps1") }
 
 function Confirm-Step([string]$Question) {
     if ($Yes) { return $true }
@@ -43,12 +52,24 @@ $guard = $null
 $loader = $null
 $code = 1
 try {
+    $apps = @($App | Where-Object { $_ } | ForEach-Object { $_.Trim('"') })
+    # Everything without a name of its own lands in $App, a mistyped option too.
+    foreach ($item in $apps) { if ($item -match '^-\w') { throw ($T.UnknownOption -f $item) } }
     if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { throw $T.NoWsl }
+    if ($Clean) { Clear-Runs; exit 0 }
+    if ($All) { $apps = @($apps | ForEach-Object { Get-FilesOf $_ }) }
+    if ($apps.Count -gt 1) {
+        $options = @{}
+        foreach ($key in $PSBoundParameters.Keys) { if ($key -notin 'App', 'All') { $options[$key] = $PSBoundParameters[$key] } }
+        Start-Several $apps $options
+        exit $code
+    }
     $job = if ($Command) { @{} }
-        elseif (-not $App) { Select-App }
-        else { Resolve-App $App.Trim('"') }
+        elseif (-not $apps) { Select-App }
+        else { Resolve-App $apps[0] }
     if ($Command) { $job['command'] = $Command }
     if ($Entry) { $job['entry'] = $Entry }
+    $job['terminal'] = if ($Terminal -or $job['terminal']) { '1' } else { '' }
     if ($Packages) { $job['packages'] = @($job['packages']) + ($Packages -split '[,\s]+' | Where-Object { $_ }) }
     if (-not $job['app'] -and -not $job['command']) { throw $T.NothingChosen }
     if (-not $job['name']) { $job['name'] = if ($job['app']) { [IO.Path]::GetFileName($job['app']) -replace '(\.pkg)?(\.tar)?\.[A-Za-z0-9]+$' } else { 'command' } }
@@ -70,8 +91,12 @@ try {
     $user = "$(Invoke-Linux @('id', '-un'))".Trim()
     if ($LASTEXITCODE -ne 0 -or -not $user) { throw $T.LinuxFailed }
 
-    $run = 'build/runs/{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $job['name']
-    $folder = Join-Path $root $run
+    do {
+        $run = 'build/runs/{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $job['name']
+        $folder = Join-Path $root $run
+        $taken = Test-Path -LiteralPath $folder
+        if ($taken) { Start-Sleep -Seconds 1 }
+    } while ($taken)
     $null = New-Item -ItemType Directory -Path $folder -Force
     Write-Job $job (Join-Path $folder 'job.sh')
     $script = 'app/linux/testbench.sh'
@@ -87,36 +112,10 @@ try {
             if ("$(Invoke-Linux @('bash', $script, 'port'))".Trim() -ne 'open') { throw $T.PortClosed }
         }
     }
-    $needs = "$(Invoke-Linux @('bash', $script, 'needs', "$run/job.sh"))".Trim()
-    if ($needs) {
-        Write-Host ($T.NeedPackages -f $needs) -ForegroundColor Yellow
-        if (Confirm-Step $T.InstallPackages) {
-            $job['packages'] = @($job['packages']) + ($needs -split '\s+')
-            Write-Job $job (Join-Path $folder 'job.sh')
-        }
-    }
-    $servers = "$(Invoke-Linux @('bash', $script, 'offline', "$run/job.sh"))".Trim()
-    if ($servers) {
-        Write-Host ($T.NoInternet -f $servers) -ForegroundColor Yellow
-        if (Confirm-Step $T.UseWindows) {
-            if ((Get-WslOption 'networkingMode') -ne 'mirrored') {
-                Set-WslOption 'networkingMode' 'mirrored' $T.NeedMirroredNet
-                $keeper = Start-Keeper
-            }
-            $portFile = Join-Path $folder 'port'
-            $pass = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Owner {1} -PortFile "{2}" -Servers "{3}"' -f `
-                (Join-Path $PSScriptRoot 'download.ps1'), $PID, $portFile, ($servers -replace '\s+', ',')
-            $loader = Start-Process -FilePath powershell.exe -ArgumentList $pass -WindowStyle Hidden -PassThru
-            for ($i = 0; $i -lt 100 -and -not ((Test-Path -LiteralPath $portFile) -and (Get-Item -LiteralPath $portFile).Length); $i++) { Start-Sleep -Milliseconds 200 }
-            if (-not (Test-Path -LiteralPath $portFile)) { throw $T.LoaderFailed }
-            $job['proxy'] = "http://127.0.0.1:$([IO.File]::ReadAllText($portFile))"
-        } else { $job['offline'] = '1' }
-        Write-Job $job (Join-Path $folder 'job.sh')
-    }
-    # WSL lets its Windows owner in as root, so no Linux password is needed.
-    Invoke-Linux @('bash', $script, 'prepare', "$run/job.sh") -AsRoot
-    if ($LASTEXITCODE -ne 0) { throw $T.PrepareFailed }
-    if ($loader) { Stop-Process -Id $loader.Id -ErrorAction SilentlyContinue }
+    $null = Add-Packages $job 'needs'
+    Install-Packages $job
+    # The libraries of an RPM or an archive are known only after unpacking, which may need a tool from above.
+    if (Add-Packages $job 'libraries') { Install-Packages $job }
 
     if ($device) {
         Write-Host ''

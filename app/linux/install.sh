@@ -13,6 +13,8 @@ unpackers() {
     esac
 }
 
+is_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+
 # Sets "missing" to the listed packages that are not installed.
 find_missing() {
     local package
@@ -20,7 +22,7 @@ find_missing() {
     [[ -n $command ]] || unpackers
     for package in ${packages[@]+"${packages[@]}"}; do
         [[ $package =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { say "Bad package name: $package" >&2; return 1; }
-        dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed' || missing+=("$package")
+        is_installed "$package" || missing+=("$package")
     done
 }
 
@@ -73,8 +75,43 @@ missing_depends() {
     local item
     while read -r item; do
         item=${item%%[ (:|]*}
-        [[ -z $item ]] || dpkg-query -W -f='${Status}' "$item" 2>/dev/null | grep -q 'install ok installed' || say "$item"
+        [[ -z $item ]] || is_installed "$item" || say "$item"
     done < <(dpkg-deb -f "$1" Pre-Depends Depends 2>/dev/null | sed 's/^[A-Za-z-]*: //' | tr ',' '\n')
+}
+
+# The package that has a shared library, by the naming rule of Debian and Ubuntu:
+# libgtk-3.so.0 is in libgtk-3-0, libXtst.so.6 in libxtst6. Only names that apt
+# knows are printed. "t64" is the ending of many of them since 2024.
+library_package() {
+    local base=${1%%.so*} version=${1#*.so} name
+    version=${version#.}
+    base=${base,,}
+    base=${base//_/-}
+    [[ -n $version && $base == *[0-9] ]] && version=-$version
+    for name in "$base$version" "$base${version}t64" \
+        "$(sed -E 's/-([0-9])/\1/' <<<"$base")$version" "$(sed -E 's/-([0-9])/\1/' <<<"$base")${version}t64"; do
+        LC_ALL=C apt-cache policy "$name" 2>/dev/null | grep -q 'Candidate: [^(]' && { say "$name"; return; }
+    done
+}
+
+# Packages with the libraries that an RPM, an Arch package or an archive lacks.
+# A .deb names its packages itself, see needs().
+libraries() {
+    local copy program root=$folder/unpacked files=() file library
+    [[ -z $command && ${app,,} != *.deb ]] && is_archive "$app" && command -v apt-cache >/dev/null || return 0
+    mkdir -p "$folder"
+    { take_copy && unpack; } >/dev/null 2>&1 || return 0
+    files=("$root/$program")
+    # A start script says nothing about libraries, the programs next to it do.
+    is_elf "${files[0]}" || mapfile -t files < <(find "$root" -type f -perm -u+x ! -name '*.so*' | sort | head -20)
+    for file in "${files[@]}"; do
+        is_elf "$file" && LC_ALL=C ldd "$file" 2>/dev/null | awk '/not found/ {print $1}'
+    done | sort -u | while IFS= read -r library; do
+        # Many packages bring libraries of their own.
+        [[ -n $(find "$root" -name "$library" -print -quit) ]] || library_package "$library"
+    done | sort -u | while IFS= read -r library; do
+        is_installed "$library" || say "$library"
+    done | tr '\n' ' '
 }
 
 needs() {

@@ -50,6 +50,8 @@ Zieh eine Datei oder einen Ordner auf `command\Start.cmd`, öffne es und wähle 
 .\command\Start.cmd ..\my-project\build\tool.deb        # relativer Pfad
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # mit einem USB-Gerät
 .\command\Start.cmd -Command "glxgears" -NoUsb          # ein Befehl in WSL
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # alle Pakete eines Ordners, eine Tabelle
+.\command\Start.cmd .\htop.deb -Terminal               # eine Konsolenanwendung
 ```
 
 Relative Pfade beginnen im aktuellen Ordner. Enthält ein Ordner mehrere Pakete, zeigt Testbench sie an, das neueste zuerst.
@@ -60,8 +62,8 @@ Relative Pfade beginnen im aktuellen Ordner. Enthält ein Ordner mehrere Pakete,
 | --- | --- |
 | 📀 `.AppImage` | Läuft direkt. Fehlt FUSE oder libfuse2, wird sie vorher entpackt |
 | 🟣 `.deb` | Läuft ohne Installation. Testbench nennt fehlende Pakete und bietet an, sie zu installieren |
-| 🎩 `.rpm` | Läuft ohne Installation, fehlende Bibliotheken werden genannt |
-| 🏔️ `.pkg.tar.zst` | Läuft ohne Installation, fehlende Bibliotheken werden genannt |
+| 🎩 `.rpm` | Läuft ohne Installation. Testbench nennt fehlende Pakete und bietet an, sie zu installieren |
+| 🏔️ `.pkg.tar.zst` | Läuft ohne Installation. Testbench nennt fehlende Pakete und bietet an, sie zu installieren |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | Wird entpackt; gestartet wird das Programm aus der `.desktop`-Datei oder das mit dem Namen des Archivs |
 | ⚙️ Programm oder Skript | Läuft direkt |
 
@@ -134,6 +136,7 @@ Leg `testbench.json` in den Projektordner und starte `.\command\Start.cmd ..\my-
 | `modules` | Kernelmodule, die geladen werden | `["uinput"]` |
 | `packages` | Pakete, die apt installiert | `["libgtk-3-0"]` |
 | `logs` | Dateien, die danach eingesammelt werden | `["~/.config/tool/*.log"]` |
+| `terminal` | `true` für eine Konsolenanwendung, die Fragen stellt | `true` |
 
 Einstellungen nur für deinen Rechner gehören nach `app\profiles\local\name.json` und starten mit `.\command\Start.cmd name`. Dieser Ordner landet nicht in Git. Vollständiges Beispiel: [app/profiles/halljoy.json](../app/profiles/halljoy.json).
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Fragen zu, auch Änderungen an den WSL-Einstellungen und der Installation von Paketen.
+Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Fragen zu, auch Änderungen an den WSL-Einstellungen und der Installation von Paketen. Nenne mehrere Dateien oder ergänze `-All` für einen Ordner: Am Ende zeigt eine Tabelle, welche bestanden haben. `result.json` im Ordner des Laufs enthält dieselben Angaben für Skripte.
 
 ## 🔒 Was sich auf deinem Rechner ändert
 
 - **WSL-Einstellungen, nach Rückfrage.** `guiApplications=true`, wenn Linux-Fenster ausgeschaltet sind, und `networkingMode=mirrored`, wenn eine Firewall usbipd blockiert. Die alte `.wslconfig` bleibt daneben erhalten.
-- **Pakete in deinem Linux, nach Rückfrage,** wenn ein DEB sie braucht. Ein Entpacker wie `rpm2cpio` wird ohne Rückfrage installiert.
+- **Pakete in deinem Linux, nach Rückfrage,** wenn sie einem Paket fehlen. Ein Entpacker wie `rpm2cpio` wird ohne Rückfrage installiert.
 - **USB-Freigabe.** Windows verlangt einmal pro Gerät Administratorrechte. Rückgängig machen: `usbipd unbind --busid <id>`.
 
 ## 💡 Gut zu wissen
@@ -159,6 +162,7 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 - 🖥️ WSL hat keinen vollständigen Desktop, kein Tray und nicht die üblichen Grafiktreiber, und USB läuft über ein virtuelles Netz. Miss hier keine Latenz.
 - 🔁 Startet der WSL-Bildschirm selbst neu, meldet Testbench das und startet die Anwendung noch einmal.
 - 🌐 Hat Linux keinen Internetzugang, etwa wegen einer Firewall oder eines VPN, bietet Testbench an, fehlende Pakete über Windows herunterzuladen.
+- 🧹 Ergebnisse und Kopien der Pakete bleiben, bis du sie löschst: `command\Clean.cmd` zeigt ihre Größe und fragt vorher.
 - 🔏 Protokolle können private Daten enthalten. Lies sie, bevor du sie weitergibst.
 - 🌍 Meldungen gibt es auf Englisch und Russisch.
 
@@ -177,12 +181,12 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 
 | Wo | Aufgabe |
 | --- | --- |
-| [command](../command) | starten, USB-Geräte zurückholen, packen, prüfen |
+| [command](../command) | starten, USB-Geräte zurückholen, aufräumen, packen, prüfen |
 | [app/windows](../app/windows) | der Windows-Teil: Menüs, USB, WSL-Einstellungen |
 | [app/linux](../app/linux) | der Linux-Teil: Entpacken, Zugriff, Protokolle |
 | [app/profiles](../app/profiles) | Einstellungen für Anwendungen |
 | [docs](../docs) | dieser Text in anderen Sprachen, Bilder |
-| [tools](../tools) | Packen und 34 Prüfungen |
+| [tools](../tools) | Packen und 41 Prüfungen |
 | `build` | Ergebnisse der Läufe und das ZIP, nicht in Git |
 | [Makefile](../Makefile) | kurze Namen für die Befehle: `make help` |
 

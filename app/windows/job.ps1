@@ -21,7 +21,7 @@ function Read-Profile([string]$Name) {
 
 function Read-ProfileFile([IO.FileInfo]$File) {
     $data = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json
-    $known = 'name', 'app', 'command', 'entry', 'args', 'report', 'usb', 'access', 'modules', 'packages', 'logs'
+    $known = 'name', 'app', 'command', 'entry', 'args', 'report', 'usb', 'access', 'modules', 'packages', 'logs', 'terminal'
     $result = @{}
     foreach ($property in $data.PSObject.Properties) {
         if ($property.Name -notin $known) { throw ($T.UnknownKey -f $property.Name, $file.Name, ($known -join ', ')) }
@@ -54,10 +54,24 @@ function Read-Project([IO.FileInfo]$File) {
     $job
 }
 
-function Select-FileIn([string]$Folder) {
-    $files = @(Get-ChildItem -LiteralPath $Folder -Recurse -Depth 3 -File -ErrorAction SilentlyContinue |
+# Linux packages in a folder, the newest first.
+function Get-LinuxFiles([string]$Folder) {
+    Get-ChildItem -LiteralPath $Folder -Recurse -Depth 3 -File -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match '\.(AppImage|deb|rpm|tgz|tar\.\w+)$' -and $_.FullName -notmatch '[\\/](node_modules|\.git)[\\/]' } |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 20)
+        Sort-Object LastWriteTime -Descending
+}
+
+# For -All: every package of a folder, or the file itself.
+function Get-FilesOf([string]$Path) {
+    $full = [IO.Path]::Combine((Get-Location).ProviderPath, $Path)
+    if (-not (Test-Path -LiteralPath $full -PathType Container)) { return $Path }
+    $files = @(Get-LinuxFiles $full)
+    if (-not $files) { throw ($T.EmptyFolder -f $full) }
+    $files | ForEach-Object { $_.FullName }
+}
+
+function Select-FileIn([string]$Folder) {
+    $files = @(Get-LinuxFiles $Folder | Select-Object -First 20)
     if (-not $files) { throw ($T.EmptyFolder -f $Folder) }
     if ($files.Count -eq 1) { return $files[0].FullName }
     if ($Yes) { throw ($T.ManyFiles -f $files.Count, $Folder) }
@@ -106,7 +120,7 @@ function ConvertTo-Shell([string]$Text) { "'" + $Text.Replace("'", "'\''") + "'"
 
 function Write-Job([hashtable]$Job, [string]$Path) {
     $lines = @('# Written by testbench.ps1. Read by app/linux/testbench.sh.')
-    foreach ($key in 'name', 'app', 'command', 'entry', 'usb', 'proxy', 'offline') {
+    foreach ($key in 'name', 'app', 'command', 'entry', 'usb', 'proxy', 'offline', 'terminal') {
         $lines += "$key=" + (ConvertTo-Shell "$($Job[$key])")
     }
     foreach ($key in 'args', 'report', 'access', 'modules', 'packages', 'logs') {

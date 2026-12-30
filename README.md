@@ -50,6 +50,8 @@ Drop a file or a folder on `command\Start.cmd`, open it and choose, or use a ter
 .\command\Start.cmd ..\my-project\build\tool.deb        # relative path
 .\command\Start.cmd .\tool.rpm -Usb 3151:5030           # with a USB device
 .\command\Start.cmd -Command "glxgears" -NoUsb          # a command inside WSL
+.\command\Start.cmd ..\my-project\build -All -NoUsb     # every package of a folder, one table
+.\command\Start.cmd .\htop.deb -Terminal               # a console application
 ```
 
 Relative paths start at your current folder. If a folder has several packages, Testbench shows them with the newest first.
@@ -60,8 +62,8 @@ Relative paths start at your current folder. If a folder has several packages, T
 | --- | --- |
 | 📀 `.AppImage` | Runs as it is. If FUSE or libfuse2 is missing, it is unpacked first |
 | 🟣 `.deb` | Runs without installation. Testbench lists the packages it lacks and offers to install them |
-| 🎩 `.rpm` | Runs without installation, missing libraries are listed |
-| 🏔️ `.pkg.tar.zst` | Runs without installation, missing libraries are listed |
+| 🎩 `.rpm` | Runs without installation. Testbench lists the packages it lacks and offers to install them |
+| 🏔️ `.pkg.tar.zst` | Runs without installation. Testbench lists the packages it lacks and offers to install them |
 | 🗜️ `.tar.gz` `.tar.xz` `.zip` | Unpacks and starts the program from the `.desktop` file, or the one named like the archive |
 | ⚙️ Program or script | Runs as it is |
 
@@ -134,6 +136,7 @@ Put `testbench.json` in the project folder and run `.\command\Start.cmd ..\my-pr
 | `modules` | kernel modules to load | `["uinput"]` |
 | `packages` | packages to install with apt | `["libgtk-3-0"]` |
 | `logs` | files to collect after the run | `["~/.config/tool/*.log"]` |
+| `terminal` | `true` for a console application that asks questions | `true` |
 
 Settings that belong only to your computer go to `app\profiles\local\name.json` and start with `.\command\Start.cmd name`. That folder is not in Git. Full example: [app/profiles/halljoy.json](app/profiles/halljoy.json).
 
@@ -144,12 +147,12 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 .\command\Start.cmd ..\my-project\build\Tool.AppImage -NoUsb -Smoke 15 -Yes
 ```
 
-The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages.
+The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every question, including changes in the WSL settings and installing packages. Name several files or add `-All` for a folder: a table at the end shows which of them passed. `result.json` in the folder of the run has the same facts for scripts.
 
 ## 🔒 What it changes on your computer
 
 - **WSL settings, after a question.** `guiApplications=true` if Linux windows are off, `networkingMode=mirrored` if a firewall blocks usbipd. The old `.wslconfig` is kept next to the new one.
-- **Packages in your Linux, after a question,** when a DEB needs them. An unpacker such as `rpm2cpio` is installed without a question.
+- **Packages in your Linux, after a question,** when a package lacks them. An unpacker such as `rpm2cpio` is installed without a question.
 - **USB sharing.** Windows asks for administrator rights once per device. To undo it: `usbipd unbind --busid <id>`.
 
 ## 💡 Good to know
@@ -159,6 +162,7 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 - 🖥️ WSL has no full desktop, tray or usual GPU drivers, and USB travels over a virtual network. Do not measure latency here.
 - 🔁 If the WSL screen itself restarts, Testbench says so and starts the application once more.
 - 🌐 If Linux has no internet access, for example because of a firewall or a VPN, Testbench offers to download the missing packages through Windows.
+- 🧹 Results and copies of packages stay until you delete them: `command\Clean.cmd` shows their size and asks first.
 - 🔏 Logs can contain private data. Read them before you share them.
 - 🌍 Messages are in English and Russian.
 
@@ -177,12 +181,12 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 
 | Where | What it does here |
 | --- | --- |
-| [command](command) | start, return USB devices, build, check |
+| [command](command) | start, return USB devices, clean, build, check |
 | [app/windows](app/windows) | the Windows part: menus, USB, WSL settings |
 | [app/linux](app/linux) | the Linux part: unpacking, access, logs |
 | [app/profiles](app/profiles) | settings of applications |
 | [docs](docs) | this text in other languages, pictures |
-| [tools](tools) | packing and 34 checks |
+| [tools](tools) | packing and 41 checks |
 | `build` | results of runs and the ZIP, not in Git |
 | [Makefile](Makefile) | short names for the commands: `make help` |
 

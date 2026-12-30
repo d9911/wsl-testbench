@@ -6,7 +6,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $version = [IO.File]::ReadAllText([IO.Path]::Combine($root, 'app', 'VERSION')).Trim()
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version in app/VERSION: $version" }
 
-$files = @('README.md', 'LICENSE', 'command/Start.cmd', 'command/ReturnUsb.cmd')
+$files = @('README.md', 'LICENSE', 'command/Start.cmd', 'command/ReturnUsb.cmd', 'command/Clean.cmd')
 foreach ($folder in 'app', 'docs') {
     $files += Get-ChildItem -LiteralPath (Join-Path $root $folder) -Recurse -File |
         ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |

@@ -41,4 +41,10 @@
     UsbBack          = 'The USB device is back in Windows.'
     UsbStuck         = 'The USB device was not returned. Unplug it and plug it back in.'
     Saved            = 'Saved: {0}'
+    UnknownOption    = 'Unknown option: {0}'
+    NotStarted       = 'did not start, see the messages above'
+    CleanRuns        = 'Results of runs in build\runs: {0}, {1:N1} MB'
+    CleanCopies      = 'Copies of packages in Linux: {0:N1} MB'
+    CleanAll         = 'Delete all of them? Close running tests first.'
+    Cleaned          = 'Deleted.'
 }

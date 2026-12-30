@@ -16,6 +16,13 @@ check_elf() {
     return 0
 }
 
+desktop_file() {
+    local file
+    file=$(find "$1" -name '*.desktop' -type f -path '*applications*' | sort | head -1)
+    [[ -n $file ]] || file=$(find "$1" -name '*.desktop' -type f | sort | head -1)
+    say "$file"
+}
+
 # The program inside a package: "entry", the one from the .desktop file, the one
 # named like the file, or the only executable. Prints a path relative to the root.
 find_entry() {
@@ -24,8 +31,7 @@ find_entry() {
         [[ $entry != *..* && -f $root/${entry#/} ]] && { say "${entry#/}"; return; }
         return 1
     fi
-    file=$(find "$root" -name '*.desktop' -type f -path '*applications*' | sort | head -1)
-    [[ -n $file ]] || file=$(find "$root" -name '*.desktop' -type f | sort | head -1)
+    file=$(desktop_file "$root")
     if [[ -n $file ]]; then
         program=$(sed -n 's/^Exec=//p' "$file" | head -1 | awk '{print $1}' | tr -d '"')
         [[ $program == /* && -f $root$program ]] && { say "${program#/}"; return; }
@@ -60,7 +66,8 @@ start_unpacked() {
         start=("${view[@]}" "/$program")
         return
     fi
-    say 'The package cannot be shown in the system folders here. Using search paths instead.'
+    # A plain archive has nothing for the system folders, so there is nothing to explain.
+    [[ $program =~ ^(usr|opt|etc)/ ]] && say 'The package cannot be shown in the system folders here. Using search paths instead.'
     for path in usr/lib usr/lib64 "usr/lib/$(uname -m)-linux-gnu" lib lib64; do
         [[ -d $root/$path ]] && libs+=$root/$path:
     done
@@ -78,36 +85,59 @@ can_mount() {
     ! head -c 1000000 "$1" | grep -qa 'libfuse\.so\.2' || PATH=$PATH:/sbin ldconfig -p | grep -q 'libfuse\.so\.2'
 }
 
-# Sets "start" to the command line. Files run from the Linux disk: it is faster
-# than a Windows drive and keeps the original untouched.
-stage() {
-    local source copy program root=$folder/unpacked
-    if [[ -n $command ]]; then start=(bash -c "$command"); return; fi
-    source=$app
+# Sets "copy" to a copy of the chosen file on the Linux disk.
+take_copy() {
+    local source=$app
     [[ $app =~ ^[A-Za-z]:[\\/] || $app == \\\\* ]] && source=$(wslpath -u "$app")
     [[ -f $source ]] || { say "File not found: $app"; return 1; }
     copy=$folder/${source##*/}
-    cmp -s "$source" "$copy" || cp "$source" "$copy" || return 1
-    [[ -d $root ]] && chmod -R u+w "$root" && rm -rf "$root"
+    cmp -s "$source" "$copy" || cp "$source" "$copy"
+}
+
+is_archive() { [[ ${1,,} =~ \.(tar(\.[a-z0-9]+)?|tgz|txz|zip|deb|rpm)$ ]]; }
+
+# Unpacks "copy" into "root" and sets "program". The step that looks for missing
+# libraries runs first and leaves the files for the start of the same run.
+unpack() {
+    if [[ ! -d $root || $(cat "$folder/unpacked.for" 2>/dev/null) != "$out ${copy##*/}" ]]; then
+        clear_root
+        mkdir "$root"
+        case ${copy,,} in
+            *.deb) dpkg-deb -x "$copy" "$root" ;;
+            *.rpm) (cd "$root" && rpm2cpio "$copy" | cpio -idm --quiet --no-absolute-filenames) ;;
+            *.zip) unzip -q "$copy" -d "$root" ;;
+            *) tar -xf "$copy" -C "$root" ;;
+        esac || { say "Could not unpack ${copy##*/}"; return 1; }
+        say "$out ${copy##*/}" >"$folder/unpacked.for"
+    fi
+    program=$(find_entry "$root" "${copy##*/}") || {
+        say 'Several programs or none inside. Choose one with -Entry:'
+        find "$root" -type f -perm -u+x ! -name '*.so*' -printf '  %P\n' | sort | head -20
+        return 1
+    }
+}
+
+clear_root() {
+    rm -f "$folder/unpacked.for"
+    if [[ -d $root ]]; then chmod -R u+w "$root" && rm -rf "$root"; fi
+}
+
+# Sets "start" to the command line. Files run from the Linux disk: it is faster
+# than a Windows drive and keeps the original untouched.
+stage() {
+    local copy program root=$folder/unpacked
+    if [[ -n $command ]]; then start=(bash -c "$command"); return; fi
+    take_copy || return 1
+    if is_archive "$copy"; then
+        unpack || return 1
+        chmod u+x "$root/$program"
+        check_elf "$root/$program" || return 1
+        [[ -z $entry ]] && grep -qsi '^Terminal=true' "$(desktop_file "$root")" && terminal=1
+        start_unpacked "$root" "$program"
+        return
+    fi
+    clear_root
     case ${copy,,} in
-        *.tar | *.tar.* | *.tgz | *.txz | *.zip | *.deb | *.rpm)
-            mkdir "$root"
-            case ${copy,,} in
-                *.deb) dpkg-deb -x "$copy" "$root" ;;
-                *.rpm) (cd "$root" && rpm2cpio "$copy" | cpio -idm --quiet --no-absolute-filenames) ;;
-                *.zip) unzip -q "$copy" -d "$root" ;;
-                *) tar -xf "$copy" -C "$root" ;;
-            esac || { say "Could not unpack ${copy##*/}"; return 1; }
-            program=$(find_entry "$root" "${copy##*/}") || {
-                say 'Several programs or none inside. Choose one with -Entry:'
-                find "$root" -type f -perm -u+x ! -name '*.so*' -printf '  %P\n' | sort | head -20
-                return 1
-            }
-            chmod u+x "$root/$program"
-            check_elf "$root/$program" || return 1
-            start_unpacked "$root" "$program"
-            return
-            ;;
         *.exe | *.msi | *.dmg | *.apk | *.flatpak | *.snap) say "This file type cannot run here: ${copy##*/}"; return 1 ;;
     esac
     chmod u+x "$copy" || return 1

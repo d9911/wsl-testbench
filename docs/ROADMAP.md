@@ -1,35 +1,66 @@
 # Roadmap
 
-The order matters more than the numbers: each version should be useful without the next one. No dates are promised.
+Small versions, each with one or two results that can be checked. The order matters, dates are not promised. What is done moves to the [changelog](CHANGELOG.md).
 
-## 0.0.1: the first public release
+## Now
 
-- [ ] The checks pass on GitHub and the ZIP is in Releases.
-- [ ] The published ZIP runs an application on Windows.
-- [ ] Packages are downloaded through Windows on a computer where Linux has no internet.
+- 0.0.2: several files in one start, console applications, packages for RPM and archives, `result.json`, cleaning.
 
-## 0.1.0: works on other computers
+## Works on other computers
 
-- [ ] Try a clean Windows 11, a WSL without Ubuntu, and a computer without `usbipd`. Every problem must end with a message that says what to do.
-- [ ] Console applications that ask questions. Now they start in the background and cannot read the keyboard.
-- [ ] A command that shows how much space old runs and copies of packages take and removes them. Now they stay until deleted by hand.
-- [ ] Names of the missing packages for RPM and archives, not only for DEB.
+- 0.0.3: downloading packages through Windows, confirmed on a computer where Linux has no internet.
+- 0.0.4: packages with missing libraries for AppImage, which now only lists the libraries.
+- 0.0.5: `-Check` looks at WSL, windows, network and usbipd and says what to fix, without starting anything.
+- 0.0.6: a clean Windows 11: every step from `wsl --install` to the first `PASS` tried and corrected.
+- 0.0.7: distributions without `apt`: Fedora and openSUSE. First the messages, then installing with `dnf` and `zypper`.
+- 0.0.8: Windows 10 with WSL 2: try it and write down what works.
 
-## 0.2.0: checks without a person
+## Better evidence
 
-- [ ] `result.json` next to `result.txt`, with a stable set of fields for scripts.
-- [ ] Several files in one start, with one table of results: AppImage, DEB and RPM of the same version.
-- [ ] An example for GitHub Actions, if WSL 2 works on its Windows computers. This has to be tried first.
+- 0.0.9: a picture of the application window in the folder of the run.
+- 0.0.10: `-Smoke` for console applications: they get a terminal, but no keyboard.
+- 0.0.11: memory and processor time in `result.json`.
+- 0.0.12: comparison with the previous run of the same application: result, version, time.
+- 0.0.13: one HTML page with the results of `-All`.
+- 0.0.14: one ZIP with everything for a bug report, after a list of files is shown.
 
-## 0.3.0: easy to install
+## USB
 
-- [ ] Installation with `winget` or Scoop.
-- [ ] A note about a new version, without automatic updates.
+- 0.0.15: several USB devices for one application.
+- 0.0.16: a device that reconnects with another ID, for example a board in its boot mode.
+- 0.0.17: serial adapters and boards from the table of tested devices.
+- 0.0.18: a USB device stays in Linux between runs, if asked.
 
-## 1.0.0
+## Several Linux systems
 
-- [ ] Profile keys and the fields of the result no longer change without a new major version.
-- [ ] Every file type in the README has been started on real Windows, and the applications are listed.
+- 0.0.19: a choice of the distribution in the menu, not only with `-Distro`.
+- 0.0.20: one file in several distributions, with one table.
+- 0.0.21: ARM64 computers: try them and write down what works.
+
+## For projects and servers
+
+- 0.0.22: `testbench.json` with several checks: files, arguments and the expected exit code.
+- 0.0.23: a JSON schema, so an editor suggests the keys.
+- 0.0.24: an example for GitHub Actions, if WSL 2 works on its Windows computers. This has to be tried first.
+- 0.0.25: results in the JUnit format, which CI systems show as a list of tests.
+
+## Convenience
+
+- 0.0.26: the last applications in the menu.
+- 0.0.27: messages in the other languages of the README.
+- 0.0.28: "Test in Linux" in the menu of the right mouse button, installed and removed by a command.
+- 0.0.29: installation with Scoop, then with `winget`.
+- 0.0.30: a note about a new version, without automatic updates.
+
+## Then 0.1.0
+
+Everything above that turned out to be useful, checked on several computers of other people. Problems from their reports come before new functions, so the numbers will move.
+
+## And 1.0.0
+
+- Options, profile keys and the fields of `result.json` no longer change without a new major version.
+- Every file type in the README has been started on real Windows, and the applications are listed.
+- No open report about a lost USB device or a changed system.
 
 ## Not planned
 
