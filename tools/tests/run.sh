@@ -188,15 +188,19 @@ http.server.ThreadingHTTPServer(('127.0.0.1', 3242), functools.partial(Handler, 
 SERVER
     python3 "$work/server.py" "$work/repo" & repo=$!
     echo 'deb [trusted=yes] http://127.0.0.1:3242 ./' >"$work/apt/sources.list"
-    printf 'Dir::Etc::sourcelist "%s/apt/sources.list";\nDir::Etc::sourceparts "-";\nDir::State::lists "%s/lists";\n' "$work" "$work" >"$work/apt.conf"
-    mkdir -p "$work/lists/partial"
+    printf 'Dir::Etc::sourcelist "%s/apt/sources.list";\nDir::Etc::sourceparts "-";\nDir::State::lists "%s/lists";\nDir::Cache::archives "%s/archives";\n' "$work" "$work" "$work" >"$work/apt.conf"
+    mkdir -p "$work/lists/partial" "$work/archives/partial"
     printf '#!/usr/bin/env bash\n[[ $1 == 4 && $* == *dev/tcp*3242* ]] && exit 124\nexec /usr/bin/timeout "$@"\n' >"$work/bin/timeout"
     chmod +x "$work/bin/timeout"
     export APT_CONFIG="$work/apt.conf" APT_FOLDER="$work/apt"
+    # It can be left from a run that was interrupted.
+    dpkg -r wtb-net >/dev/null 2>&1
     bench -Command 'cat /usr/share/wtb-net/data' -Packages wtb-net -NoUsb -Yes
     check 'without internet in Linux the packages come through Windows' '((code == 0)) && has "127.0.0.1:3242" && has net'
     dpkg -r wtb-net >/dev/null 2>&1
     kill "$repo"; wait "$repo" 2>/dev/null
+    # apt may keep the package it has downloaded and then needs no server.
+    rm -f "$work/archives/"*.deb
     started=$SECONDS
     bench "$app" -Packages wtb-net -NoUsb -Yes
     check 'a failed download does not stop the application' '((code == 0)) && has "Trying without them" && ((SECONDS - started < 60))'
