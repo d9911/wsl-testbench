@@ -53,9 +53,14 @@ export PATH="$work/bin:$PATH" HOME="$work/home" USERPROFILE="$work/home" CALLS="
 # The checks compare English messages.
 export LC_ALL=C.UTF-8
 unset XDG_CACHE_HOME DISPLAY WAYLAND_DISPLAY no_proxy NO_PROXY http_proxy https_proxy
-failed=0
+failed=0 passed=0
 bench() { rm -rf "$work/build"; : >"$CALLS"; "$pwsh" -NoProfile -File "$work/app/windows/testbench.ps1" "$@" >"$work/text" 2>&1; code=$?; text=$(<"$work/text"); }
-check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; echo "$text" | sed 's/^/      /'; failed=1; fi; }
+check() {
+    if eval "$2"; then echo "ok    $1"; passed=$((passed + 1)); return; fi
+    echo "FAIL  $1"; echo "$text" | sed 's/^/      /'; failed=$((failed + 1))
+    # GitHub shows the log only after a sign-in, but these notes to everyone.
+    [[ -z ${GITHUB_ACTIONS:-} ]] || echo "::error title=Check failed::$1%0A$(tail -n 15 <<<"$text" | sed 's/%/%25/g; s/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+}
 has() { grep -qF -- "$1" <<<"$text"; }
 result() { cat "$work"/build/runs/*/result.txt 2>/dev/null; }
 
@@ -150,7 +155,20 @@ bench "$work/files/second-1.0.tar.gz" -Entry usr/bin/first -NoUsb -Yes; check '-
 bench "$work/files/y.tar.gz" -NoUsb -Yes; check 'an ambiguous archive lists its programs' '((code == 1)) && has "usr/bin/second"'
 cp /bin/true "$work/files/arm"
 printf '\267' | dd of="$work/files/arm" bs=1 seek=18 conv=notrunc 2>/dev/null
-[[ $(uname -m) == x86_64 ]] && ! command -v qemu-aarch64-static >/dev/null && { bench "$work/files/arm" -NoUsb -Yes; check 'a file for another processor is explained' '((code == 1)) && has "another processor"'; }
+if [[ $(uname -m) == x86_64 ]]; then
+    if ! command -v qemu-aarch64-static >/dev/null; then
+        # The package server does not answer: a real one would install QEMU here.
+        printf '#!/usr/bin/env bash\necho "apt-get $*" >>"$CALLS"\nexit 1\n' >"$work/bin/apt-get"; chmod +x "$work/bin/apt-get"
+        bench "$work/files/arm" -NoUsb -Yes
+        check 'a file for another processor is explained' '((code == 1)) && has "another processor" && grep -q "install .*qemu-user-static" "$CALLS"'
+        rm "$work/bin/apt-get"
+    fi
+    printf '#!/usr/bin/env bash\necho "QEMU starts ${1##*/}"\n' >"$work/bin/qemu-aarch64-static"; chmod +x "$work/bin/qemu-aarch64-static"
+    mkdir -p "$work/arm/usr/bin"; cp "$work/files/arm" "$work/arm/usr/bin/arm-tool"; tar -czf "$work/files/arm.tar.gz" -C "$work/arm" usr
+    bench "$work/files/arm" -NoUsb -Yes; check 'QEMU starts a file for another processor' '((code == 0)) && has "QEMU starts arm"'
+    bench "$work/files/arm.tar.gz" -NoUsb -Yes; check 'QEMU starts a package for another processor' '((code == 0)) && has "QEMU starts arm-tool"'
+    rm "$work/bin/qemu-aarch64-static"
+fi
 
 if [[ $(id -u) == 0 ]] && command -v apt-get dpkg-scanpackages >/dev/null; then
     # A package server that answers only to download.ps1, and a Linux that cannot reach it.
@@ -273,12 +291,14 @@ cat >"$work/checks/testbench.json" <<'JSON'
 JSON
 bench "$work/checks" -NoUsb -Yes; check 'checks of a project run one after another' '((code == 1)) && has "PASS  checks, good" && has "FAIL  checks, bad" && [[ $(grep -c "brings its own" <<<"$text") == 1 ]]'
 bench "$work/checks" -Only good -NoUsb -Yes; check '-Only runs one check' '((code == 0)) && has "hello one"'
-python3 - "$root" <<'PY' && echo 'ok    the schema and the keys of the job agree' || { echo 'FAIL  the schema and the keys of the job agree'; failed=1; }
+text=$(python3 - "$root" 2>&1 <<'PY'
 import json, re, sys
 keys = set(json.load(open(sys.argv[1] + '/app/profiles/testbench.schema.json'))['properties']) - {'$schema', 'checks', 'sha256'}
 job = open(sys.argv[1] + '/app/windows/job.ps1', encoding='utf-8-sig').read().split('function Write-Job')[1]
-sys.exit(bool(keys - set(re.findall(r"'(\w+)'", job)) - {'smoke', 'timeout'}))
+sys.exit(' '.join(sorted(keys - set(re.findall(r"'(\w+)'", job)) - {'smoke', 'timeout'})) or 0)
 PY
+); code=$?
+check 'the schema and the keys of the job agree' '((code == 0))'
 mkdir -p "$work/fresh/out"; cp "$work/files/x.deb" "$work/fresh/out/tool_1.4.2_amd64.deb"
 bench -New "$work/fresh"; check '-New writes settings with a pattern' '((code == 0)) && [[ $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"app\"])" "$work/fresh/testbench.json") == "out/tool_*_amd64.deb" ]]'
 bench "$work/fresh" -NoUsb -Yes -Smoke 0; check 'settings from -New start' '((code == 0))'
@@ -343,4 +363,5 @@ kill -9 "$(pgrep -f "^[^ ]*pwsh[^ ]* .*testbench.ps1 long" | head -1)" 2>/dev/nu
 for _ in $(seq 40); do pgrep -f '^sleep 71' >/dev/null || break; sleep 0.5; done; sleep 1
 text=$(cat "$CALLS")
 check 'closing the window returns the device and ends the application' '! pgrep -f "^sleep 71" >/dev/null && grep -q "usbipd detach --busid 7-2" "$CALLS"'
-exit $failed
+echo "$passed passed, $failed failed"
+exit $((failed > 0))

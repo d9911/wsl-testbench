@@ -75,4 +75,8 @@ The checks use stand-ins for WSL and USB. Before a release, also start a real ap
 1. Put the version into `app/VERSION` and describe it in `docs/CHANGELOG.md`.
 2. Push to `main`. GitHub runs the checks, creates the tag and publishes the ZIP. A version is published once.
 
-If a check fails, nothing is published. Fix it and push again with the same version.
+If a check fails, nothing is published. The page of the run names the check, also without a sign-in. Fix it and push again with the same version.
+
+## Year
+
+`.github/workflows/update-year.yml` changes the years at the end of every README: on January 1, on every push to `main`, or by hand on the Actions tab. By hand on your computer: `python3 .github/scripts/update_year.py`.

@@ -80,18 +80,19 @@ find_entry() {
 # Starts a program with the package laid over the system folders. Only this program
 # sees them there: nothing is installed. Without such a view it gets search paths.
 start_unpacked() {
-    local root=$1 program=$2 path libs='' schemas=$1.schemas
+    local root=$1 program=$2 path libs='' schemas=$1.schemas emulator
     local -a layers=() view
     for path in usr opt etc; do [[ -d $root/$path && -d /$path ]] && layers+=("$path"); done
     if [[ -d $root/usr/share/glib-2.0/schemas ]] && command -v glib-compile-schemas >/dev/null; then
         mkdir -p "$schemas" && glib-compile-schemas --targetdir="$schemas" "$root/usr/share/glib-2.0/schemas" 2>/dev/null &&
             export GSETTINGS_SCHEMA_DIR=$schemas
     fi
+    emulator=$(emulator_for "$root/$program")
     mkdir -p "$root.view"
     view=(unshare --user --map-root-user --mount bash "$here/overlay.sh"
         "$root" "$root.view" "$(id -u)" "$(id -g)" "${layers[*]}")
     if [[ $program =~ ^(usr|opt|etc)/ && $root != *[:,\\]* ]] && "${view[@]}" true; then
-        start=("${view[@]}" "/$program")
+        start=("${view[@]}" ${emulator:+"$emulator"} "/$program")
         return
     fi
     # A plain archive has nothing for the system folders, so there is nothing to explain.
@@ -102,7 +103,7 @@ start_unpacked() {
     export LD_LIBRARY_PATH=$libs${LD_LIBRARY_PATH:-}
     export PATH=$root/usr/bin:$PATH
     export XDG_DATA_DIRS=$root/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
-    start=("$root/$program")
+    start=(${emulator:+"$emulator"} "$root/$program")
 }
 
 # FUSE lets an AppImage run as it is. Older ones also need libfuse2, which current

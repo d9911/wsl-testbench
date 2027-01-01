@@ -190,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 部分：解包、访问权限、日志 |
 | [app/profiles](../app/profiles) | 应用设置 |
 | [docs](../docs) | 本文的其他语言版本和图片 |
-| [tools](../tools) | 打包和 76 项检查 |
+| [tools](../tools) | 打包和 79 项检查 |
 | `build` | 运行结果和 ZIP，不进入 Git |
 | [Makefile](../Makefile) | 命令的简短名称：`make help` |
 
@@ -198,4 +198,4 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 👤 作者与许可证
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

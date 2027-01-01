@@ -29,7 +29,7 @@ jobs:
       - name: Check the scripts
         run: |
           shellcheck -S warning app/linux/*.sh
-          sudo env "PATH=$PATH" sh command/Check.command
+          sudo env "PATH=$PATH" GITHUB_ACTIONS=true sh command/Check.command
 
   windows:
     name: ZIP on Windows

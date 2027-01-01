@@ -190,7 +190,7 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 | [app/linux](../app/linux) | der Linux-Teil: Entpacken, Zugriff, Protokolle |
 | [app/profiles](../app/profiles) | Einstellungen für Anwendungen |
 | [docs](../docs) | dieser Text in anderen Sprachen, Bilder |
-| [tools](../tools) | Packen und 76 Prüfungen |
+| [tools](../tools) | Packen und 79 Prüfungen |
 | `build` | Ergebnisse der Läufe und das ZIP, nicht in Git |
 | [Makefile](../Makefile) | kurze Namen für die Befehle: `make help` |
 
@@ -198,4 +198,4 @@ Der Exit-Code ist 0 bei Erfolg und 1 bei einem Fehler. `-Yes` stimmt allen Frage
 
 ## 👤 Autor und Lizenz
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

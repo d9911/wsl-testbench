@@ -13,6 +13,7 @@ One hundred steps, listed in the [roadmap](https://github.com/d9911/wsl-testbenc
 - New ways to start: links, several distributions, several `checks` of one project, an empty home folder, another language, no network.
 - A page and a JUnit file after several runs, `-Runs` for all results, `-Report` for one ZIP without your user name.
 - Several USB devices at once. `-Reattach` takes a board again after it restarts.
+- Programs for another processor start through QEMU, also from a package. They must bring all their libraries.
 - Missing packages also with `dnf`, `zypper`, `pacman` and `apk`.
 - Messages in eight languages. All options: `-Help`.
 

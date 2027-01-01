@@ -190,7 +190,7 @@ El código de salida es 0 si todo va bien y 1 si falla. `-Yes` acepta todas las 
 | [app/linux](../app/linux) | la parte de Linux: desempaquetado, acceso, registros |
 | [app/profiles](../app/profiles) | configuración de aplicaciones |
 | [docs](../docs) | este texto en otros idiomas, imágenes |
-| [tools](../tools) | empaquetado y 76 comprobaciones |
+| [tools](../tools) | empaquetado y 79 comprobaciones |
 | `build` | resultados de las ejecuciones y el ZIP, fuera de Git |
 | [Makefile](../Makefile) | nombres cortos de los comandos: `make help` |
 
@@ -198,4 +198,4 @@ El código de salida es 0 si todo va bien y 1 si falla. `-Yes` acepta todas las 
 
 ## 👤 Autor y licencia
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

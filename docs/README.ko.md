@@ -190,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 부분: 압축 해제, 접근 권한, 로그 |
 | [app/profiles](../app/profiles) | 앱 설정 |
 | [docs](../docs) | 다른 언어로 된 이 문서와 그림 |
-| [tools](../tools) | 묶기와 검사 76개 |
+| [tools](../tools) | 묶기와 검사 79개 |
 | `build` | 실행 결과와 ZIP, Git에는 포함되지 않음 |
 | [Makefile](../Makefile) | 명령의 짧은 이름: `make help` |
 
@@ -198,4 +198,4 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 👤 제작자와 라이선스
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

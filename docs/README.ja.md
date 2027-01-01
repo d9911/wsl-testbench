@@ -190,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | Linux 側: 展開、アクセス許可、ログ |
 | [app/profiles](../app/profiles) | アプリの設定 |
 | [docs](../docs) | ほかの言語版と画像 |
-| [tools](../tools) | パッケージ作成と 76 項目のチェック |
+| [tools](../tools) | パッケージ作成と 79 項目のチェック |
 | `build` | 実行結果と ZIP。Git には入りません |
 | [Makefile](../Makefile) | コマンドの短い名前: `make help` |
 
@@ -198,4 +198,4 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 👤 作者とライセンス
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

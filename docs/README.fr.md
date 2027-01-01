@@ -190,7 +190,7 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 | [app/linux](../app/linux) | la partie Linux : décompression, accès, journaux |
 | [app/profiles](../app/profiles) | réglages des applications |
 | [docs](../docs) | ce texte dans d’autres langues, images |
-| [tools](../tools) | empaquetage et 76 vérifications |
+| [tools](../tools) | empaquetage et 79 vérifications |
 | `build` | résultats des lancements et ZIP, hors de Git |
 | [Makefile](../Makefile) | noms courts des commandes : `make help` |
 
@@ -198,4 +198,4 @@ Le code de sortie est 0 en cas de succès et 1 en cas d’échec. `-Yes` accepte
 
 ## 👤 Auteur et licence
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

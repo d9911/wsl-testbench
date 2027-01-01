@@ -190,7 +190,7 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 | [app/linux](../app/linux) | часть для Linux: распаковка, доступ, журналы |
 | [app/profiles](../app/profiles) | настройки программ |
 | [docs](../docs) | этот текст на других языках, картинки |
-| [tools](../tools) | упаковка и 76 проверок |
+| [tools](../tools) | упаковка и 79 проверок |
 | `build` | результаты запусков и ZIP, в Git не попадает |
 | [Makefile](../Makefile) | короткие имена команд: `make help` |
 
@@ -198,4 +198,4 @@ $env:WSL_TESTBENCH_NO_PAUSE = 1
 
 ## 👤 Автор и лицензия
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](../LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](../LICENSE).

@@ -190,7 +190,7 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 | [app/linux](app/linux) | the Linux part: unpacking, access, logs |
 | [app/profiles](app/profiles) | settings of applications |
 | [docs](docs) | this text in other languages, pictures |
-| [tools](tools) | packing and 76 checks |
+| [tools](tools) | packing and 79 checks |
 | `build` | results of runs and the ZIP, not in Git |
 | [Makefile](Makefile) | short names for the commands: `make help` |
 
@@ -198,4 +198,4 @@ The exit code is 0 for a pass and 1 for a failure. `-Yes` agrees to every questi
 
 ## 👤 Author and licence
 
-Denis Gutsuliak ([d9911.org](https://d9911.org/)), 2026. [MIT](LICENSE).
+© 2026–2027 Denis Gutsuliak ([d9911.org](https://d9911.org/)). [MIT](LICENSE).
